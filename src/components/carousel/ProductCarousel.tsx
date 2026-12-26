@@ -64,14 +64,14 @@ export function ProductCarousel({ products, scope, label, onOpen }: Props) {
             aria-label={dir < 0 ? "Anterior" : "Siguiente"}
             disabled={dir < 0 ? current === 0 : current === last}
             onClick={() => scrollToIndex(current + dir)}
-            className={`absolute top-1/2 hidden size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black bg-white/80 text-xl hover:bg-black hover:text-white disabled:pointer-events-none disabled:opacity-20 md:flex ${dir < 0 ? "left-8" : "right-10"}`}
+            className={`absolute top-1/2 hidden size-12 -translate-y-1/2 cursor-pointer items-center justify-center border-2 border-black bg-white text-xl hover:bg-black hover:text-white disabled:pointer-events-none disabled:opacity-20 md:flex ${dir < 0 ? "left-8" : "right-10"}`}
           >
             {dir < 0 ? "←" : "→"}
           </button>
         ))}
       </div>
       <div className="flex items-center justify-between px-5 py-2 md:justify-center md:gap-8 short:py-0">
-        <p className="font-display text-xl font-semibold uppercase" aria-live="polite">
+        <p className="font-display text-3xl font-black uppercase short:text-xl" aria-live="polite">
           {products[current]?.name}
         </p>
         <p className="text-xs tabular-nums opacity-60">

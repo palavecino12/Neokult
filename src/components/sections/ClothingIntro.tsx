@@ -2,7 +2,9 @@
 
 import { motion } from "motion/react";
 import Image from "next/image";
-import { StarField } from "@/components/brand/Star";
+import { Wordmark } from "@/components/brand/Logo";
+import { Star } from "@/components/brand/Star";
+import { Tape } from "@/components/brand/Tape";
 import { useExperience } from "@/components/layout/context";
 import { Section } from "@/components/layout/Section";
 import { findProduct, groups } from "@/data/catalog";
@@ -20,18 +22,25 @@ export function ClothingIntro() {
   const { goTo } = useExperience();
 
   return (
-    <Section id="indumentaria" label="Indumentaria" className="bg-[#e8e8e6] text-black">
+    <Section id="indumentaria" label="Indumentaria" className="bg-white text-black">
       {({ near, active }) => (
-        <div className="flex h-full flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-16 md:px-12 lg:flex-row lg:items-center lg:gap-10 short:flex-row short:items-center short:gap-6 short:pt-12">
-          <StarField className="text-black/25" />
+        <div className="relative flex h-full flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-16 md:px-12 lg:flex-row lg:items-center lg:gap-10 short:flex-row short:items-center short:gap-6 short:pt-12">
+          {/* Muro de marca detrás de las prendas. */}
+          <div aria-hidden className="absolute inset-0 flex flex-col justify-center gap-[3%] overflow-hidden text-black/[0.07]">
+            {[0, 1, 2, 3, 4].map((row) => (
+              <Wordmark key={row} className={`h-auto w-[150%] shrink-0 md:w-full ${row % 2 ? "-translate-x-[30%] md:translate-x-0" : ""}`} />
+            ))}
+          </div>
           <div className="relative z-30 lg:w-[40%] short:w-[40%]">
-            <h2 className="font-display text-[17vw] font-bold uppercase leading-[0.82] tracking-tight md:text-[12vw] lg:text-[6vw] short:text-[6vw]">
+            <h2 className="-mx-5 bg-black px-5 py-2 text-center font-display text-[15.5vw] font-black uppercase leading-[0.85] text-white md:-mx-12 md:text-[13vw] lg:mx-0 lg:text-[5.6vw] short:mx-0 short:text-[5.4vw]">
               Indumentaria
             </h2>
             <ul className="mt-8 hidden lg:block short:mt-3 short:block">
               <GroupLinks goTo={goTo} />
             </ul>
           </div>
+
+          <Tape inverted className="relative z-20 -mx-6 -rotate-2 lg:hidden short:hidden" />
 
           <div className="stage relative my-3 min-h-0 flex-1 lg:my-0 lg:h-full short:my-0 short:h-full">
             <div className="stage-box absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -72,17 +81,17 @@ export function ClothingIntro() {
 }
 
 function GroupLinks({ goTo }: { goTo: (id: string) => void }) {
-  return groups.map((group, i) => (
-    <li key={group.id} className="border-t border-black/15">
+  return groups.map((group) => (
+    <li key={group.id} className="border-t-2 border-black">
       <button
         type="button"
         onClick={() => goTo(group.id)}
-        className="group flex w-full cursor-pointer items-baseline gap-4 py-1.5 text-left lg:py-3 short:py-1"
+        className="flex w-full cursor-pointer items-center justify-between bg-white px-1 py-1.5 text-left hover:bg-black hover:text-white lg:py-3 short:py-0.5"
       >
-        <span className="text-[10px] tabular-nums text-black/50">0{i + 1}</span>
-        <span className="font-display text-xl font-semibold uppercase transition-transform group-hover:translate-x-2 lg:text-3xl short:text-lg">
+        <span className="font-display text-2xl font-black uppercase lg:text-4xl short:text-lg">
           {group.label}
         </span>
+        <Star className="size-3" />
       </button>
     </li>
   ));

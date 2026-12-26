@@ -55,7 +55,7 @@ npm start        # sirve el build
 src/app/                layout, page, globals.css, icon.svg
 src/data/catalog.ts     productos, rutas de imágenes, geometría de la estantería
 src/components/
-  brand/                Logo (Wordmark, Emblem), Star/StarField, paths.ts (logo vectorizado)
+  brand/                Logo, Star, Tape, paths.ts (logo vectorizado)
   layout/               Experience (raíz cliente), Section, Header, sections.ts, context.ts
   sections/             Hero, ClothingIntro, ClothingGroup, Perfumery
   carousel/             ProductCarousel
@@ -96,18 +96,22 @@ Para estrenar una categoría "Próximamente", reemplazar `soon(...)` por `series
 
 ## Identidad visual
 
-- Negro, blanco y grises. El color lo aportan los productos; única excepción, la luz cálida LED de la estantería.
-- Logo: trazado vectorial de la portada de marca (`brand/paths.ts`). No redibujarlo ni reemplazarlo por una tipografía.
-- Estrella de cuatro puntas y óvalo del emblema como decoración sutil; nunca tapando producto ni modelo.
-- Títulos grandes en `font-display` en mayúsculas; etiquetas chicas con tracking amplio.
-- Frase de portada "Vestí tu propio culto": texto propuesto, pendiente de aprobación de la marca.
+La marca es **blanco y negro puros** e invasiva; el color lo aportan solo los productos (y la luz LED cálida de la estantería).
+
+- Logo: trazado vectorial de la portada de marca (`brand/paths.ts`): `Wordmark`, `Emblem`, `Orbit`, `EmblemStar`. No redibujarlo ni reemplazarlo por una tipografía.
+- Portada: estrella en su órbita arriba y NEOKULT a todo el ancho. El modelo es fondo secundario, en blanco y negro y atenuado; no devolverle protagonismo.
+- `Tape`: cinta "NEOKULT ✦ STREETWEAR", recurso repetido en las secciones.
+- Emblema o wordmark gigantes en baja opacidad detrás de productos, nunca encima.
+- Secciones de ropa: bloque negro con título `font-black` + fondo blanco para las prendas.
+- Bordes rectos en botones (sin píldoras ni círculos).
+- Frase "Indumentaria streetwear" es la del logo; no sumar eslóganes sin aprobación.
 
 ## Navegación y scroll-snap
 
 - El documento **no** scrollea (`html, body { overflow: hidden }`). Scrollea `<main class="reels">` con `h-dvh`, `snap-y snap-mandatory`; cada `Section` es `h-full snap-start snap-always`. Así las barras del navegador móvil no cambian la altura a mitad del gesto.
 - No interceptar `wheel` ni `touch`: el scroll es nativo.
 - Carruseles: scroll horizontal nativo con `snap-x`. No fijar `touch-action`.
-- El orden y el tema (claro/oscuro, para el header) se definen en `layout/sections.ts`; debe coincidir con `Experience.tsx`.
+- El orden se define en `layout/sections.ts`; debe coincidir con `Experience.tsx`. El header es una barra negra (transparente en la portada).
 - Navegación programática: `goTo(id)`; no usar hashes en la URL.
 
 ## Detalle de producto

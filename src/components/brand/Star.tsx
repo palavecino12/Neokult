@@ -6,25 +6,3 @@ export function Star({ className }: { className?: string }) {
     </svg>
   );
 }
-
-// Posiciones fijas (sin azar) para que servidor y cliente rendericen igual.
-const FIELD = [
-  [8, 14, 10], [86, 9, 16], [93, 38, 8], [5, 52, 14],
-  [78, 63, 9], [16, 81, 8], [90, 86, 12], [38, 7, 7],
-];
-
-export function StarField({ className = "" }: { className?: string }) {
-  return (
-    <div aria-hidden className={`pointer-events-none absolute inset-0 ${className}`}>
-      {FIELD.map(([x, y, size], i) => (
-        <span
-          key={i}
-          className={`absolute block ${i % 3 === 0 ? "twinkle" : ""}`}
-          style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }}
-        >
-          <Star className="size-full" />
-        </span>
-      ))}
-    </div>
-  );
-}

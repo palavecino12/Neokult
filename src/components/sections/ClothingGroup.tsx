@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { StarField, Star } from "@/components/brand/Star";
+import { EmblemStar, Orbit } from "@/components/brand/Logo";
+import { Tape } from "@/components/brand/Tape";
 import { ProductCarousel } from "@/components/carousel/ProductCarousel";
 import { useExperience } from "@/components/layout/context";
 import { Section } from "@/components/layout/Section";
 import type { Group } from "@/data/catalog";
-
-const BACKGROUNDS = ["#f2f2f0", "#dcdcda", "#ebebe9", "#d2d2d0"];
 
 export function ClothingGroup({ group, index }: { group: Group; index: number }) {
   const { openViewer } = useExperience();
@@ -21,41 +20,45 @@ export function ClothingGroup({ group, index }: { group: Group; index: number })
     <Section
       id={group.id}
       label={group.label}
-      className={category ? "text-black" : "bg-[#111] text-white"}
+      className={category ? "bg-white text-black" : "bg-black text-white"}
     >
       {({ near }) => (
-        <div
-          className="flex h-full flex-col pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-16 short:pb-1 short:pt-11"
-          style={category ? { background: BACKGROUNDS[index % BACKGROUNDS.length] } : undefined}
-        >
-          <StarField className={category ? "text-black/15" : "text-white/35"} />
-
-          <div className="relative px-5 md:px-12">
-            <p className="text-[10px] uppercase tracking-[0.35em] opacity-60 short:hidden">
-              Indumentaria · 0{index + 1}
-            </p>
-            <h2 className="font-display text-5xl font-bold uppercase leading-[0.9] md:text-7xl short:text-3xl">
+        <div className="relative flex h-full flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {/* Bloque negro de título, cerrado por la cinta de marca. */}
+          <div className="relative z-10 shrink-0 bg-black pb-7 pt-14 text-white md:pb-10 short:pb-5 short:pt-11">
+            <h2 className="px-5 font-display text-[clamp(3rem,15vw,8rem)] font-black uppercase leading-[0.85] md:px-12 short:text-4xl">
               {group.label}
             </h2>
-          </div>
-
-          {category ? (
-            <>
-              <div className="relative mt-3 short:mt-1 flex shrink-0 gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:px-12">
+            {category && (
+              <div className="mt-3 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:px-12 short:mt-1">
                 {available.map((c) => (
                   <button
                     key={c.id}
                     type="button"
                     aria-pressed={c.id === category.id}
                     onClick={() => setCategoryId(c.id)}
-                    className={`shrink-0 cursor-pointer rounded-full border border-black px-4 py-2 short:py-1 text-xs uppercase tracking-wider transition-colors ${c.id === category.id ? "bg-black text-white" : "hover:bg-black/10"}`}
+                    className={`shrink-0 cursor-pointer border border-white px-4 py-2 text-xs uppercase tracking-wider short:py-1 ${c.id === category.id ? "bg-white text-black" : "hover:bg-white/20"}`}
                   >
                     {c.label}
                   </button>
                 ))}
               </div>
+            )}
+          </div>
+          <Tape
+            inverted={!category}
+            reverse={index % 2 === 1}
+            className={`relative z-10 -mx-6 -mt-3 shrink-0 ${index % 2 ? "rotate-2 md:rotate-1" : "-rotate-2 md:-rotate-1"}`}
+          />
 
+          {category ? (
+            <>
               <div className="relative min-h-0 flex-1">
+                {/* Emblema gigante detrás de la prenda. */}
+                <div aria-hidden className="absolute inset-0 flex items-center justify-center overflow-hidden text-black/10">
+                  <Orbit className="h-auto w-[135%] max-w-[900px] shrink-0" />
+                  <EmblemStar className="absolute h-auto w-[135%] max-w-[900px]" />
+                </div>
                 {near && (
                   <ProductCarousel
                     key={category.id}
@@ -70,20 +73,23 @@ export function ClothingGroup({ group, index }: { group: Group; index: number })
               </div>
 
               {upcoming.length > 0 && (
-                <p className="relative px-5 text-[10px] uppercase leading-relaxed tracking-[0.2em] text-black/60 md:px-12 short:hidden">
-                  Próximamente: {upcoming.map((c) => c.label).join(" · ")}
+                <p className="relative px-5 text-[11px] uppercase leading-relaxed tracking-wider text-black/60 md:px-12 short:hidden">
+                  Próximamente: {upcoming.map((c) => c.label).join(", ")}
                 </p>
               )}
             </>
           ) : (
-            <div className="relative flex flex-1 flex-col justify-center px-5 md:px-12">
-              <Star className="mb-6 size-10 short:hidden" />
-              <p className="text-xs uppercase tracking-[0.4em] text-white/60">Próximamente</p>
-              <ul className="mt-4 short:mt-2 short:grid short:grid-cols-2 short:gap-x-6">
+            <div className="relative flex flex-1 flex-col justify-center overflow-hidden px-5 md:px-12">
+              <div aria-hidden className="absolute inset-0 flex items-center justify-center text-white/15">
+                <Orbit className="h-auto w-[150%] max-w-[900px] shrink-0" />
+                <EmblemStar className="absolute h-auto w-[150%] max-w-[900px]" />
+              </div>
+              <p className="relative text-sm uppercase tracking-widest">Próximamente</p>
+              <ul className="relative mt-3 short:grid short:grid-cols-2 short:gap-x-6">
                 {upcoming.map((c) => (
                   <li
                     key={c.id}
-                    className="border-t border-white/15 py-3 font-display text-4xl font-semibold uppercase md:text-6xl short:py-2 short:text-3xl"
+                    className="border-t-2 border-white py-2 font-display text-5xl font-black uppercase md:text-7xl short:py-1 short:text-2xl"
                   >
                     {c.label}
                   </li>

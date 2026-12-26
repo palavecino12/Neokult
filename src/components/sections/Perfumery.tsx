@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Tape } from "@/components/brand/Tape";
 import { useExperience } from "@/components/layout/context";
 import { Section } from "@/components/layout/Section";
 import { perfumes, shelf, type Perfume } from "@/data/catalog";
@@ -14,19 +15,21 @@ export function Perfumery() {
     openViewer({ items: perfumes, index, scope: "shelf", variant: "perfume" });
 
   return (
-    <Section id="perfumeria" label="Perfumería" className="bg-[#e9e8e5] text-black">
+    <Section id="perfumeria" label="Perfumería" className="bg-black text-white">
       {({ near }) => (
-        <div className="flex h-full flex-col pt-14 lg:flex-row lg:items-stretch short:flex-row short:pt-11">
-          <div className="flex items-end justify-between px-5 pb-2 md:px-12 lg:w-[34%] lg:flex-col lg:items-start lg:justify-center short:w-[40%] short:flex-col short:items-start short:justify-center">
-            <h2 className="font-display text-4xl font-bold uppercase leading-[0.85] md:text-7xl lg:text-[6.5vw] short:text-5xl">
+        <div className="relative flex h-full flex-col pt-14 lg:flex-row lg:items-stretch short:flex-row short:pt-11">
+          <div className="flex items-end justify-between gap-3 px-5 pb-2 md:px-12 lg:w-[34%] lg:flex-col lg:items-start lg:justify-center short:w-[40%] short:flex-col short:items-start short:justify-center">
+            <h2 className="font-display text-5xl font-black uppercase leading-[0.85] md:text-7xl lg:text-[7vw] short:text-5xl">
               Perfu
               <br className="hidden lg:block" />
               mería
             </h2>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-black/60 lg:mt-5 lg:text-xs">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-white/70 lg:mt-5 lg:text-xs short:mt-3">
               Tocá un frasco
             </p>
           </div>
+
+          <Tape inverted className="relative z-[1] -mx-6 -rotate-2 lg:hidden short:hidden" />
 
           <div className="shelf-area relative flex min-h-0 flex-1 items-end justify-center pb-[env(safe-area-inset-bottom)] lg:items-center lg:py-4">
             <div className="shelf-stage relative" style={{ aspectRatio: `${shelf.width} / ${shelf.height}` }}>

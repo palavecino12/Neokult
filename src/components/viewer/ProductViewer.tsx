@@ -2,6 +2,7 @@
 
 import { animate, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
+import { Wordmark } from "@/components/brand/Logo";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ViewerRequest } from "@/components/layout/context";
 
@@ -145,15 +146,17 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
       <motion.div
         aria-hidden
         {...fade}
-        className={`absolute inset-0 ${dark ? "viewer-dark" : "bg-[#eeeeec]"}`}
-      />
+        className={`absolute inset-0 overflow-hidden ${dark ? "viewer-dark" : "bg-white"}`}
+      >
+        <Wordmark className={`absolute left-0 top-[20%] h-auto w-full ${dark ? "text-white/10" : "text-black/[0.07]"}`} />
+      </motion.div>
 
       <motion.button
         ref={closeButton}
         {...fade}
         type="button"
         onClick={() => window.history.back()}
-        className="absolute right-4 top-[max(0.75rem,env(safe-area-inset-top))] z-10 cursor-pointer rounded-full border border-current px-4 py-2 text-xs uppercase tracking-[0.2em]"
+        className="absolute right-4 top-[max(0.75rem,env(safe-area-inset-top))] z-10 cursor-pointer border-2 border-current px-4 py-2 text-xs uppercase tracking-wider"
       >
         Cerrar ✕
       </motion.button>
@@ -207,7 +210,7 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
           <p className="text-[10px] uppercase tracking-[0.35em] opacity-60">
             {product.brand ?? product.category}
           </p>
-          <h2 className="font-display text-4xl font-bold uppercase leading-none lg:text-7xl short:text-3xl">{product.name}</h2>
+          <h2 className="font-display text-4xl font-black uppercase leading-none lg:text-7xl short:text-3xl">{product.name}</h2>
           {product.price && <p className="mt-2 text-xl">{product.price}</p>}
           {product.sizes && (
             <ul aria-label="Talles" className="mt-3 flex gap-2">
@@ -221,9 +224,9 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
 
         {items.length > 1 && (
           <div className="mt-4 flex items-center gap-4">
-            <button type="button" aria-label="Anterior" disabled={index === 0} onClick={() => goTo(index - 1)} className="size-11 cursor-pointer rounded-full border border-current disabled:opacity-25">←</button>
+            <button type="button" aria-label="Anterior" disabled={index === 0} onClick={() => goTo(index - 1)} className="size-11 cursor-pointer border-2 border-current disabled:opacity-25">←</button>
             <span className="text-xs tabular-nums">{index + 1} / {items.length}</span>
-            <button type="button" aria-label="Siguiente" disabled={index === items.length - 1} onClick={() => goTo(index + 1)} className="size-11 cursor-pointer rounded-full border border-current disabled:opacity-25">→</button>
+            <button type="button" aria-label="Siguiente" disabled={index === items.length - 1} onClick={() => goTo(index + 1)} className="size-11 cursor-pointer border-2 border-current disabled:opacity-25">→</button>
           </div>
         )}
       </motion.div>

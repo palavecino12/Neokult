@@ -6,8 +6,6 @@ import { sections } from "./sections";
 
 export function Header() {
   const { activeId, goTo } = useExperience();
-  const theme = sections.find((s) => s.id === activeId)?.theme ?? "dark";
-  const tone = theme === "dark" ? "text-white" : "text-black";
   const inPerfumes = activeId === "perfumeria";
   const inHome = activeId === "inicio";
 
@@ -25,7 +23,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] transition-colors duration-300 md:px-8 ${tone}`}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] text-white md:px-8 ${inHome ? "" : "bg-black"}`}
       >
         <button
           type="button"
@@ -45,7 +43,7 @@ export function Header() {
 
       <nav
         aria-label="Secciones"
-        className={`fixed right-0 top-1/2 z-20 flex -translate-y-1/2 flex-col transition-colors duration-300 md:right-3 ${tone}`}
+        className="fixed right-0 top-1/2 z-20 flex -translate-y-1/2 flex-col text-white mix-blend-difference md:right-3"
       >
         {sections.map((s) => (
           <button

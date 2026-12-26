@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Celular en horizontal: poca altura, composición en columnas. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 560px));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.reels:focus { outline: none; }
+
+/* ---------- Portada ---------- */
+.hero-grid {
+  grid-template-areas: "brand" "figure" "foot";
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero-brand { grid-area: brand; }
+.hero-figure { grid-area: figure; margin-top: 0.5rem; }
+.hero-foot { grid-area: foot; }
+
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 560px) {
+  .hero-grid {
+    grid-template-areas: "brand figure foot";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .hero-brand { justify-content: center; }
+}
+
+/* ---------- Cajas que se adaptan al espacio disponible ---------- */
+.stage { container-type: size; }
+.stage-box {
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+
+.carousel { container-type: size; }
+.carousel-item { width: min(74cqw, 100cqh); }
+.carousel-track {
+  padding-inline: calc(50cqw - min(74cqw, 100cqh) / 2);
+}
+@media (min-width: 768px) {
+  .carousel-item { width: min(38cqw, 94cqh); }
+  .carousel-track { padding-inline: calc(50cqw - min(38cqw, 94cqh) / 2); }
+}
+
+.viewer-slide { container-type: size; }
+.viewer-frame { width: min(100cqw, 100cqh - 3.5rem); }
+
+/* ---------- Estantería ---------- */
+.shelf-area { container-type: size; }
+.shelf-stage { width: min(100cqw, 100cqh * 767 / 1312); }
+@media (min-width: 1024px) {
+  .shelf-stage { width: min(100cqw, (100cqh - 2rem) * 767 / 1312); }
+}
+
+.led {
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, #ffd9a3 12%, #fff3df 50%, #ffd9a3 88%, transparent) top / 100% 2px no-repeat,
+    radial-gradient(75% 85% at 50% 0%, rgba(255, 196, 120, 0.42), transparent 75%);
+}
+
+.bottle-art { transition: transform 0.25s ease; transform-origin: 50% 90%; }
+.bottle:active .bottle-art { transform: scale(1.05); }
+@media (hover: hover) {
+  .bottle:hover .bottle-art { transform: translateY(-4%) scale(1.04); }
+}
+.contact-shadow {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -4%;
+  height: 11%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent);
+}
+.viewer-dark {
+  background: radial-gradient(90% 60% at 50% 32%, rgba(92, 80, 66, 0.97), rgba(10, 10, 10, 0.95) 75%);
+}
+
+/* ---------- Animaciones ambientales ----------
+   Solo transform/opacity y solo corren en la sección visible. */
+@keyframes float { 50% { transform: translateY(-3.5%); } }
+@keyframes twinkle { 50% { opacity: 0.25; transform: scale(0.6); } }
+@keyframes swipe {
+  0% { transform: translateY(8px) scaleY(0.4); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-8px) scaleY(1); opacity: 0; }
+}
+.float { animation: float 6s ease-in-out infinite; animation-play-state: paused; }
+.twinkle { animation: twinkle 4s ease-in-out infinite; animation-play-state: paused; }
+.swipe-hint { animation: swipe 1.8s ease-in-out infinite; animation-play-state: paused; }
+[data-active="true"] :is(.float, .twinkle, .swipe-hint) { animation-play-state: running; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reels { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float, .twinkle, .swipe-hint { animation: none; }
+  .bottle-art { transition: none; }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type RefObject } from "react";
+import { createContext, useContext } from "react";
 import type { Product } from "@/data/catalog";
 
 export type ViewerRequest = {
@@ -11,17 +11,12 @@ export type ViewerRequest = {
   variant: "clothing" | "perfume";
 };
 
-type Experience = {
-  scrollerRef: RefObject<HTMLElement | null>;
-  activeId: string;
-  goTo: (sectionId: string) => void;
-  openViewer: (request: ViewerRequest) => void;
-};
+type Shell = { openViewer: (request: ViewerRequest) => void };
 
-export const ExperienceContext = createContext<Experience | null>(null);
+export const ShellContext = createContext<Shell | null>(null);
 
-export function useExperience() {
-  const value = useContext(ExperienceContext);
-  if (!value) throw new Error("useExperience requiere <Experience>");
+export function useShell() {
+  const value = useContext(ShellContext);
+  if (!value) throw new Error("useShell requiere <Shell>");
   return value;
 }

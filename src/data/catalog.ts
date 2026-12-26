@@ -24,7 +24,7 @@ export type Perfume = Product & {
   shelfScale: number;
 };
 
-/** Una categoría sin productos se muestra como "Próximamente". */
+/** Las categorías sin productos no se muestran en el sitio. */
 export type Category = { id: string; label: string; products: Product[] };
 export type Group = { id: string; label: string; categories: Category[] };
 
@@ -97,6 +97,14 @@ export const groups: Group[] = [
     ],
   },
 ];
+
+/** Grupos y categorías que se publican: solo los que ya tienen productos. */
+export const catalog: Group[] = groups
+  .map((g) => ({ ...g, categories: g.categories.filter((c) => c.products.length > 0) }))
+  .filter((g) => g.categories.length > 0);
+
+export const categoryHref = (groupId: string, categoryId: string) =>
+  `/indumentaria/${groupId}/${categoryId}`;
 
 export const findProduct = (id: string) =>
   groups.flatMap((g) => g.categories.flatMap((c) => c.products)).find((p) => p.id === id);

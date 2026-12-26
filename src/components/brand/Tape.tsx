@@ -15,7 +15,7 @@ export function Tape({ className = "", inverted, reverse }: Props) {
           <div key={half} className="flex shrink-0">
             {Array.from({ length: 8 }, (_, i) => (
               <span key={i} className="flex items-center gap-3 pr-3 font-display text-base font-black uppercase leading-none md:text-xl">
-                Neokult
+                <span className="font-brand font-normal">NEOKULT</span>
                 <Star className="size-3" />
                 Streetwear
                 <Star className="size-3" />

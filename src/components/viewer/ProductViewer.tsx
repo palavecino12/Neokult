@@ -19,7 +19,13 @@ function delta(source: DOMRect, target: DOMRect) {
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
-export function ProductViewer({ request, onClosed }: { request: ViewerRequest; onClosed: () => void }) {
+type Props = {
+  request: ViewerRequest;
+  onClosed: () => void;
+  onIndexChange: (index: number) => void;
+};
+
+export function ProductViewer({ request, onClosed, onIndexChange }: Props) {
   const { items, scope, variant } = request;
   const [index, setIndex] = useState(request.index);
   const [closing, setClosing] = useState(false);
@@ -34,7 +40,7 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
   const closingRef = useRef(false);
   const slider = useRef<HTMLDivElement>(null);
   const frames = useRef<(HTMLDivElement | null)[]>([]);
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   // Mientras la imagen "vuela", el carrusel no recorta (deja de ser scroll).
   const [flying, setFlying] = useState(!reduced);
@@ -50,7 +56,7 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
   useLayoutEffect(() => {
     const frame = frames.current[request.index]!;
     const source = sourceOf(request.index);
-    closeButton.current?.focus({ preventScroll: true });
+    dialog.current?.focus({ preventScroll: true });
     const from =
       source && !reduced
         ? delta(source.getBoundingClientRect(), frame.getBoundingClientRect())
@@ -137,11 +143,12 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
 
   return (
     <motion.div
+      ref={dialog}
+      tabIndex={-1}
       role="dialog"
-      aria-modal="true"
       aria-label={product.name}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
-      className={`fixed inset-0 z-50 flex flex-col lg:flex-row short:flex-row ${dark ? "text-white" : "text-black"}`}
+      className={`fixed inset-0 z-50 pt-[calc(3.5rem+env(safe-area-inset-top))] outline-none flex flex-col lg:flex-row short:flex-row ${dark ? "text-white" : "text-black"}`}
     >
       <motion.div
         aria-hidden
@@ -150,16 +157,6 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
       >
         <Wordmark className={`absolute left-0 top-[20%] h-auto w-full ${dark ? "text-white/10" : "text-black/[0.07]"}`} />
       </motion.div>
-
-      <motion.button
-        ref={closeButton}
-        {...fade}
-        type="button"
-        onClick={() => window.history.back()}
-        className="absolute right-4 top-[max(0.75rem,env(safe-area-inset-top))] z-10 cursor-pointer border-2 border-current px-4 py-2 text-xs uppercase tracking-wider"
-      >
-        Cerrar ✕
-      </motion.button>
 
       <div className={`relative min-h-0 flex-1 ${flying || closing ? "z-[5]" : ""}`}>
         <div
@@ -170,13 +167,14 @@ export function ProductViewer({ request, onClosed }: { request: ViewerRequest; o
             if (i !== indexRef.current && !closingRef.current) {
               indexRef.current = i;
               setIndex(i);
+              onIndexChange(i);
             }
           }}
           className={`flex h-full snap-x snap-mandatory overscroll-contain [scrollbar-width:none] ${flying || closing ? "overflow-visible" : "overflow-x-auto overflow-y-hidden"}`}
           style={flying || closing ? { transform: `translateX(${-index * 100}%)` } : undefined}
         >
           {items.map((item, i) => (
-            <div key={item.id} className="viewer-slide flex h-full w-full shrink-0 snap-center snap-always items-center justify-center pt-14">
+            <div key={item.id} className="viewer-slide flex h-full w-full shrink-0 snap-center snap-always items-center justify-center">
               <div ref={(el) => void (frames.current[i] = el)} className="viewer-frame relative aspect-square">
                 {Math.abs(i - index) <= 1 && (
                   <Image

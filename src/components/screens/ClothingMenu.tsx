@@ -2,12 +2,11 @@
 
 import { motion } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 import { Wordmark } from "@/components/brand/Logo";
-import { Star } from "@/components/brand/Star";
 import { Tape } from "@/components/brand/Tape";
-import { useExperience } from "@/components/layout/context";
-import { Section } from "@/components/layout/Section";
-import { findProduct, groups } from "@/data/catalog";
+import { Screen } from "@/components/layout/Screen";
+import { catalog, categoryHref, findProduct } from "@/data/catalog";
 
 // Cada prenda flota en una capa distinta (posición, tamaño, giro, ritmo).
 const FLOATING = [
@@ -18,13 +17,10 @@ const FLOATING = [
   { id: "remera-1", className: "-right-[8%] -top-[4%] w-[40%]", rotate: 14, delay: "-3s" },
 ];
 
-export function ClothingIntro() {
-  const { goTo } = useExperience();
-
+export function ClothingMenu() {
   return (
-    <Section id="indumentaria" label="Indumentaria" className="bg-white text-black">
-      {({ near, active }) => (
-        <div className="relative flex h-full flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-16 md:px-12 lg:flex-row lg:items-center lg:gap-10 short:flex-row short:items-center short:gap-6 short:pt-12">
+    <Screen label="Indumentaria" className="bg-white text-black">
+        <div className="relative flex h-full flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:px-12 lg:flex-row lg:items-center lg:gap-10 short:flex-row short:items-center short:gap-6 short:pt-1">
           {/* Muro de marca detrás de las prendas. */}
           <div aria-hidden className="absolute inset-0 flex flex-col justify-center gap-[3%] overflow-hidden text-black/[0.07]">
             {[0, 1, 2, 3, 4].map((row) => (
@@ -36,7 +32,7 @@ export function ClothingIntro() {
               Indumentaria
             </h2>
             <ul className="mt-8 hidden lg:block short:mt-3 short:block">
-              <GroupLinks goTo={goTo} />
+              <GroupLinks />
             </ul>
           </div>
 
@@ -44,16 +40,15 @@ export function ClothingIntro() {
 
           <div className="stage relative my-3 min-h-0 flex-1 lg:my-0 lg:h-full short:my-0 short:h-full">
             <div className="stage-box absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              {near &&
-                FLOATING.map((f, i) => {
+              {FLOATING.map((f, i) => {
                   const product = findProduct(f.id);
                   if (!product) return null;
                   return (
                     <motion.div
                       key={f.id}
                       className={`absolute aspect-square ${f.className}`}
-                      initial={false}
-                      animate={{ y: active ? 0 : 40 + i * 14, rotate: active ? f.rotate : 0 }}
+                      initial={{ y: 40 + i * 14, rotate: 0 }}
+                      animate={{ y: 0, rotate: f.rotate }}
                       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div className="float relative size-full" style={{ animationDelay: f.delay }}>
@@ -72,27 +67,25 @@ export function ClothingIntro() {
           </div>
 
           <ul className="relative z-30 lg:hidden short:hidden">
-            <GroupLinks goTo={goTo} />
+            <GroupLinks />
           </ul>
         </div>
-      )}
-    </Section>
+    </Screen>
   );
 }
 
-function GroupLinks({ goTo }: { goTo: (id: string) => void }) {
-  return groups.map((group) => (
+function GroupLinks() {
+  return catalog.map((group) => (
     <li key={group.id} className="border-t-2 border-black">
-      <button
-        type="button"
-        onClick={() => goTo(group.id)}
-        className="flex w-full cursor-pointer items-center justify-between bg-white px-1 py-1.5 text-left hover:bg-black hover:text-white lg:py-3 short:py-0.5"
+      <Link
+        href={categoryHref(group.id, group.categories[0].id)}
+        className="flex w-full items-center justify-between bg-white px-1 py-2.5 hover:bg-black hover:text-white lg:py-4 short:py-1"
       >
         <span className="font-display text-2xl font-black uppercase lg:text-4xl short:text-lg">
           {group.label}
         </span>
-        <Star className="size-3" />
-      </button>
+        <span aria-hidden className="text-xl">→</span>
+      </Link>
     </li>
   ));
 }

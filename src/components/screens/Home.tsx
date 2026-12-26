@@ -1,22 +1,27 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { EmblemStar, Orbit, Wordmark } from "@/components/brand/Logo";
 import { Tape } from "@/components/brand/Tape";
-import { useExperience } from "@/components/layout/context";
-import { Section } from "@/components/layout/Section";
+import { useShell } from "@/components/layout/context";
+import { Screen } from "@/components/layout/Screen";
 import { findProduct, heroLookId, models } from "@/data/catalog";
 
-export function Hero() {
-  const { goTo, openViewer } = useExperience();
+const SECTIONS = [
+  { href: "/indumentaria", label: "Indumentaria" },
+  { href: "/perfumeria", label: "Perfumería" },
+];
+
+export function Home() {
+  const { openViewer } = useShell();
   const look = findProduct(heroLookId);
 
   return (
-    <Section id="inicio" label="Inicio" className="bg-black text-white">
-      {() => (
+    <Screen label="Inicio" className="bg-black text-white">
         <div className="relative flex h-full flex-col">
           {/* El modelo es fondo: en blanco y negro y atenuado. */}
-          <div className="hero-model absolute inset-x-0 bottom-0 top-12">
+          <div className="hero-model absolute inset-0">
             <Image
               src={models.hero.src}
               alt={models.hero.alt}
@@ -29,7 +34,7 @@ export function Hero() {
           </div>
 
           {/* La marca manda: estrella arriba, nombre a todo el ancho. */}
-          <div className="hero-lockup relative flex min-h-0 flex-1 flex-col items-center justify-center pt-12">
+          <div className="hero-lockup relative flex min-h-0 flex-1 flex-col items-center justify-center">
             <div className="lockup flex flex-col items-center">
               <div className="hero-emblem relative w-[58%]">
                 <Orbit className="h-auto w-full" />
@@ -47,32 +52,33 @@ export function Hero() {
           </div>
 
           <div className="relative shrink-0">
-            <div className="flex items-end justify-between px-5 pb-4">
-              {look ? (
-                <button
-                  type="button"
-                  onClick={() => openViewer({ items: [look], index: 0, scope: "hero", variant: "clothing" })}
-                  className="cursor-pointer border border-white bg-black px-4 py-2 text-xs uppercase tracking-wider hover:bg-white hover:text-black"
-                >
-                  Ver la campera
-                </button>
-              ) : <span />}
+            {look && (
               <button
                 type="button"
-                onClick={() => goTo("indumentaria")}
-                className="flex cursor-pointer flex-col items-center gap-2 text-xs uppercase tracking-widest"
+                onClick={() => openViewer({ items: [look], index: 0, scope: "hero", variant: "clothing" })}
+                className="mx-auto mb-3 block cursor-pointer text-xs uppercase tracking-wider underline underline-offset-4 short:hidden"
               >
-                Deslizá
-                <span aria-hidden className="swipe-hint block h-8 w-0.5 bg-white" />
+                Ver la campera
               </button>
+            )}
+            <div className="relative h-14 short:hidden">
+              <Tape inverted className="absolute -inset-x-6 top-2 -rotate-3 md:-rotate-1" />
+              <Tape reverse className="absolute -inset-x-6 top-3 rotate-3 md:rotate-1" />
             </div>
-            <div className="relative h-16 short:h-9">
-              <Tape inverted className="absolute -inset-x-6 top-3 -rotate-3 short:top-0" />
-              <Tape reverse className="absolute -inset-x-6 top-5 rotate-3 short:hidden" />
-            </div>
+            {/* Las dos puertas de entrada. */}
+            <nav aria-label="Secciones" className="relative grid grid-cols-2 border-t-2 border-white pb-[env(safe-area-inset-bottom)]">
+              {SECTIONS.map((section, i) => (
+                <Link
+                  key={section.href}
+                  href={section.href}
+                  className={`flex items-center justify-center py-6 font-display text-2xl font-black uppercase md:text-4xl short:py-2 ${i === 0 ? "bg-white text-black hover:bg-black hover:text-white" : "bg-black text-white hover:bg-white hover:text-black"}`}
+                >
+                  {section.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
-      )}
-    </Section>
+    </Screen>
   );
 }

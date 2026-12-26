@@ -22,7 +22,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Objetivo
 
-Web de presentación de NEOKULT (indumentaria urbana y perfumes). Prioridad absoluta: **mobile**. El usuario recorre pantallas completas tipo Reels: portada → Indumentaria → un grupo de prendas por pantalla → Perfumería.
+Web de presentación de NEOKULT (indumentaria urbana y perfumes). Prioridad absoluta: **mobile**. Navegación por pantallas: inicio → Indumentaria / Perfumería → categoría → producto.
 
 ## Alcance actual
 
@@ -52,16 +52,22 @@ npm start        # sirve el build
 ## Estructura
 
 ```
-src/app/                layout, page, globals.css, icon.svg
-src/data/catalog.ts     productos, rutas de imágenes, geometría de la estantería
+src/app/                  layout (Shell), rutas, globals.css, icon.svg
+src/data/catalog.ts       productos, rutas de imágenes, geometría de la estantería
+src/fonts/neokult.woff2   tipografía de marca (generada)
+scripts/                  build-brand-font.py y neokult-glyphs.json
 src/components/
-  brand/                Logo, Star, Tape, paths.ts (logo vectorizado)
-  layout/               Experience (raíz cliente), Section, Header, sections.ts, context.ts
-  sections/             Hero, ClothingIntro, ClothingGroup, Perfumery
-  carousel/             ProductCarousel
-  viewer/               ProductViewer (detalle a pantalla completa)
-public/images/          Indumentaria/…, Perfumes/…
+  brand/                  Logo (Wordmark, Emblem), Star, Tape, paths.ts (emblema)
+  layout/                 Shell, Header, Screen, crumbs.ts, context.ts
+  screens/                Home, ClothingMenu, CategoryScreen, Perfumery
+  carousel/               ProductCarousel
+  viewer/                 ProductViewer (detalle a pantalla completa)
+public/images/            Indumentaria/…, Perfumes/…
 ```
+
+## Tipografía de marca
+
+`font-brand` ("Neokult Display") tiene **solo N E O K U L T y espacio** (mayúsculas; las minúsculas usan el mismo glifo). Cualquier otra letra cae en Barlow Condensed: no usarla en textos generales. Para editar o sumar letras: `scripts/neokult-glyphs.json` (CAP 700, UPM 1000, hueco en sentido contrario al exterior) y `python3 scripts/build-brand-font.py` (requiere `fonttools` y `brotli`).
 
 ## Convenciones de código
 
@@ -82,7 +88,7 @@ public/images/          Indumentaria/…, Perfumes/…
 1. Copiar el PNG a la carpeta de su categoría con el número siguiente.
 2. Subir el `count` en la llamada `series(...)`.
 
-Para estrenar una categoría "Próximamente", reemplazar `soon(...)` por `series(...)`. El grupo pasa solo a tener carrusel y fondo claro.
+Las categorías declaradas con `soon(...)` **no se muestran** (ni el grupo si queda vacío). No agregar carteles de "Próximamente". Al reemplazar `soon` por `series`, aparecen solas la ruta, el menú y las pestañas.
 
 ### Agregar un perfume
 
@@ -98,7 +104,8 @@ Para estrenar una categoría "Próximamente", reemplazar `soon(...)` por `series
 
 La marca es **blanco y negro puros** e invasiva; el color lo aportan solo los productos (y la luz LED cálida de la estantería).
 
-- Logo: trazado vectorial de la portada de marca (`brand/paths.ts`): `Wordmark`, `Emblem`, `Orbit`, `EmblemStar`. No redibujarlo ni reemplazarlo por una tipografía.
+- Nombre: se escribe como texto con la tipografía propia (`Wordmark` o `font-brand`), nunca como imagen.
+- Emblema: vector en `brand/paths.ts` (`Emblem`, `Orbit`, `EmblemStar`).
 - Portada: estrella en su órbita arriba y NEOKULT a todo el ancho. El modelo es fondo secundario, en blanco y negro y atenuado; no devolverle protagonismo.
 - `Tape`: cinta "NEOKULT ✦ STREETWEAR", recurso repetido en las secciones.
 - Emblema o wordmark gigantes en baja opacidad detrás de productos, nunca encima.
@@ -106,31 +113,37 @@ La marca es **blanco y negro puros** e invasiva; el color lo aportan solo los pr
 - Bordes rectos en botones (sin píldoras ni círculos).
 - Frase "Indumentaria streetwear" es la del logo; no sumar eslóganes sin aprobación.
 
-## Navegación y scroll-snap
+## Navegación
 
-- El documento **no** scrollea (`html, body { overflow: hidden }`). Scrollea `<main class="reels">` con `h-dvh`, `snap-y snap-mandatory`; cada `Section` es `h-full snap-start snap-always`. Así las barras del navegador móvil no cambian la altura a mitad del gesto.
-- No interceptar `wheel` ni `touch`: el scroll es nativo.
+| Ruta | Pantalla |
+|---|---|
+| `/` | Inicio: marca y dos entradas |
+| `/indumentaria` | Menú de grupos |
+| `/indumentaria/[grupo]/[categoria]` | Carrusel (estáticas; `dynamicParams = false`) |
+| `/perfumeria` | Estantería |
+
+- Cada ruta es una `Screen` de `h-dvh` **sin scroll vertical**. No volver al scroll continuo entre secciones.
+- El header es fijo y siempre visible (también sobre el detalle): botón volver, migas (`layout/crumbs.ts`) y emblema al inicio. Toda pantalla nueva debe sumar su miga.
+- "Volver" sube un nivel. Las pestañas de categoría usan `replace`.
 - Carruseles: scroll horizontal nativo con `snap-x`. No fijar `touch-action`.
-- El orden se define en `layout/sections.ts`; debe coincidir con `Experience.tsx`. El header es una barra negra (transparente en la portada).
-- Navegación programática: `goTo(id)`; no usar hashes en la URL.
 
 ## Detalle de producto
 
 - `openViewer({ items, index, scope, variant })`.
 - La imagen "vuela" desde el elemento `data-source="scope:id"` (FLIP con `animate` de Motion) y vuelve al cerrar; el carrusel queda en el último producto visto. El origen debe ser una caja cuadrada, igual que el destino.
-- Abrir agrega una entrada al historial: botón "atrás" y Escape cierran. Cerrar siempre con `history.back()`.
+- Abrir agrega una entrada al historial: el volver del header, el "atrás" del celular y Escape cierran (`history.back()`). El nombre del producto aparece como última miga.
 - El fondo queda `inert` mientras está abierto.
 
 ## Animaciones
 
 - Solo `transform` y `opacity`. Duraciones de 0,25–0,9 s, sin rebotes.
 - Carrusel 3D: valores derivados del scroll con `useScroll`/`useTransform` (sin re-render por frame).
-- Animaciones continuas (CSS) solo en la sección con `data-active="true"`.
+- Animaciones continuas (CSS) livianas; solo está montada la pantalla actual.
 - `prefers-reduced-motion`: `MotionConfig reducedMotion="user"`, `useReducedMotion` en carrusel y visor, y reglas en `globals.css`.
 
 ## Rendimiento
 
-- `Section` entrega `near`: las imágenes se montan cuando la sección está a una pantalla.
+- Cada ruta carga solo sus imágenes.
 - Solo la foto de portada usa `preload` + `fetchPriority="high"`.
 - El visor carga el producto actual y sus dos vecinos.
 - Sin `blur`/`backdrop-filter`, sin WebGL.
@@ -142,8 +155,8 @@ La marca es **blanco y negro puros** e invasiva; el color lo aportan solo los pr
 
 ## Verificación antes de entregar
 
-`npm run lint`, `npm run build` y revisión manual en 360×560, 390×740, 844×390, 768×1024 y 1440×810: swipe vertical y horizontal, apertura/cierre del detalle, consola sin errores. Falta probar en dispositivos físicos (especialmente Safari iOS).
+`npm run lint`, `npm run build` y revisión manual en 360×560, 390×740, 844×390, 768×1024 y 1440×810: navegación y volver entre pantallas, swipe de carruseles, apertura/cierre del detalle, consola sin errores. Falta probar en dispositivos físicos (especialmente Safari iOS).
 
 ## Recursos faltantes
 
-Sin imágenes: chombas, suéteres, pantalones mom, jogging baggy con frisa, shorts, gorras, pilusos, boinas, bandoleras. Sin datos: nombres, precios, talles, descripciones (y marcas, salvo el perfume 6).
+Sin imágenes (ocultos hasta tenerlas): chombas, suéteres, pantalones mom, jogging baggy con frisa, shorts, gorras, pilusos, boinas, bandoleras. Sin datos: nombres, precios, talles, descripciones (y marcas, salvo el perfume 6).

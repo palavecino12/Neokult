@@ -3,15 +3,20 @@
 import { createContext, useContext } from "react";
 import type { Product } from "@/data/catalog";
 
+export type Section = "clothing" | "perfume";
+
 export type ViewerRequest = {
-  items: Product[];
-  index: number;
-  /** Prefijo de los elementos `data-source` desde los que "sale" la imagen. */
-  scope: string;
-  variant: "clothing" | "perfume";
+  product: Product;
+  /** Elemento `data-source` desde el que "sale" la imagen. */
+  source: string;
+  variant: Section;
 };
 
-type Shell = { openViewer: (request: ViewerRequest) => void };
+type Shell = {
+  openViewer: (request: ViewerRequest) => void;
+  /** Entra a una sección desde la portada con el estallido de la estrella. */
+  enterSection: (href: string, event: React.MouseEvent) => void;
+};
 
 export const ShellContext = createContext<Shell | null>(null);
 

@@ -1,55 +1,62 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { Emblem } from "@/components/brand/Logo";
-import type { Crumb } from "./crumbs";
+import { Star } from "@/components/brand/Star";
+import { EASE } from "@/components/motion";
+import { SECTIONS } from "./sections";
 
 type Props = {
-  /** El último elemento es "dónde estás". */
-  crumbs: Crumb[];
-  onBack: () => void;
-  onNavigate: (crumb: Crumb, event: React.MouseEvent) => void;
+  pathname: string;
+  /** Hay un producto abierto: el header pasa a ser "volver". */
+  onClose: (() => void) | null;
 };
 
-export function Header({ crumbs, onBack, onNavigate }: Props) {
-  const current = crumbs[crumbs.length - 1];
-  const ancestors = crumbs.slice(0, -1);
-
+export function Header({ pathname, onClose }: Props) {
   return (
-    <header className="fixed inset-x-0 top-0 z-[60] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-3 border-b-2 border-white bg-black pl-2 pr-4 pt-[env(safe-area-inset-top)] text-white md:pr-8">
-      {ancestors.length > 0 ? (
+    <header className="fixed inset-x-0 top-0 z-[60] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between bg-black px-3 pt-[env(safe-area-inset-top)] text-white md:px-12">
+      {onClose ? (
         <button
           type="button"
-          onClick={onBack}
-          aria-label="Volver"
-          className="flex size-11 shrink-0 cursor-pointer items-center justify-center border-2 border-white text-xl hover:bg-white hover:text-black"
+          onClick={onClose}
+          className="press relative isolate flex h-10 cursor-pointer items-center px-5 font-display text-lg font-black uppercase text-black"
         >
-          ←
+          <span aria-hidden className="notch absolute inset-0 -z-10 bg-white [--cut:9px]" />
+          Volver
         </button>
       ) : (
-        <span className="w-2" />
+        <Link href="/" aria-label="Ir al inicio" className="press flex h-11 items-center">
+          <Emblem className="h-8 w-auto" />
+        </Link>
       )}
 
-      <nav aria-label="Dónde estás" className="min-w-0 flex-1">
-        <ol className="flex gap-1.5 overflow-hidden whitespace-nowrap text-[10px] uppercase tracking-wider text-white/60">
-          {ancestors.map((crumb, i) => (
-            // En celular, con el camino completo, "Inicio" queda en el emblema.
-            <li key={crumb.label} className={`gap-1.5 ${i === 0 && ancestors.length > 3 ? "hidden sm:flex" : "flex"}`}>
-              <Link href={crumb.href} onClick={(e) => onNavigate(crumb, e)} className="underline-offset-2 hover:text-white hover:underline">
-                {crumb.label}
-              </Link>
-              <span aria-hidden>/</span>
-            </li>
-          ))}
-        </ol>
-        <p aria-current="page" className="truncate font-display text-xl font-black uppercase leading-tight">
-          {current.label}
-        </p>
+      <nav aria-label="Secciones" className="flex">
+        {SECTIONS.map((section) => {
+          const active = pathname === section.href;
+          return (
+            <Link
+              key={section.href}
+              href={section.href}
+              aria-current={active ? "page" : undefined}
+              // Con un producto abierto, las secciones quedan fuera de juego.
+              inert={onClose !== null}
+              className={`relative flex h-11 items-center px-2.5 font-display text-lg font-black uppercase transition-opacity ${active ? "" : "opacity-45"} ${onClose && !active ? "invisible" : ""}`}
+            >
+              {section.label}
+              {active && (
+                <motion.span
+                  layoutId="nav-star"
+                  transition={{ duration: 0.45, ease: EASE }}
+                  className="absolute inset-x-0 -bottom-0.5 flex justify-center"
+                >
+                  <Star className="size-2.5" />
+                </motion.span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
-
-      <Link href="/" onClick={(e) => onNavigate(crumbs[0], e)} aria-label="Ir al inicio" className="shrink-0 py-2">
-        <Emblem className="h-8 w-auto" />
-      </Link>
     </header>
   );
 }

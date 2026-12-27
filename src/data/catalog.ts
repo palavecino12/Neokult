@@ -6,11 +6,19 @@
  * talles, marca y descripción quedan sin definir hasta que existan datos reales:
  * la interfaz oculta lo que falta.
  */
+/** Orden de la galería: frente, reverso, puesta y, si hiciera falta, detalle. */
+const VIEWS = ["front", "back", "worn", "detail"] as const;
+export type View = (typeof VIEWS)[number];
+export type Photo = { view: View; src: string };
+
 export type Product = {
   id: string;
   name: string;
   category: string;
+  /** Foto principal (la de la tarjeta). */
   image: string;
+  /** Todas las fotos reales, en orden. Siempre empieza por `image`. */
+  photos: Photo[];
   brand?: string;
   price?: string;
   sizes?: string[];
@@ -20,8 +28,8 @@ export type Product = {
 export type Perfume = Product & {
   /** Área visible dentro del PNG de 1024×1024: [x0, y0, x1, y1]. */
   contentBox: [number, number, number, number];
-  /** Ajuste de altura relativa sobre la estantería. */
-  shelfScale: number;
+  /** Ajuste de altura relativa entre frascos. */
+  scale: number;
 };
 
 /** Las categorías sin productos no se muestran en el sitio. */
@@ -30,6 +38,21 @@ export type Group = { id: string; label: string; categories: Category[] };
 
 const BASE = "/images";
 const CLOTHING = `${BASE}/Indumentaria`;
+
+/**
+ * Fotos adicionales por producto. Se copia el archivo en la misma carpeta que
+ * la foto principal y se declara acá; la galería lo suma sola. Ejemplo:
+ *   "remera-1": { back: "remera-1-reverso.png", worn: "remera-1-puesta.jpg" },
+ */
+const extraPhotos: Record<string, Partial<Record<Exclude<View, "front">, string>>> = {};
+
+function photosFor(id: string, folder: string, image: string): Photo[] {
+  return VIEWS.flatMap<Photo>((view) => {
+    if (view === "front") return [{ view, src: image }];
+    const file = extraPhotos[id]?.[view];
+    return file ? [{ view, src: `${folder}/${file}` }] : [];
+  });
+}
 
 function series(
   id: string,
@@ -42,12 +65,18 @@ function series(
   return {
     id,
     label,
-    products: Array.from({ length: count }, (_, i) => ({
-      id: `${file}-${i + 1}`,
-      name: `${singular} ${String(i + 1).padStart(2, "0")}`,
-      category: label,
-      image: `${CLOTHING}/${folder}/${file}-${i + 1}.png`,
-    })),
+    products: Array.from({ length: count }, (_, i) => {
+      const productId = `${file}-${i + 1}`;
+      const dir = `${CLOTHING}/${folder}`;
+      const image = `${dir}/${productId}.png`;
+      return {
+        id: productId,
+        name: `${singular} ${String(i + 1).padStart(2, "0")}`,
+        category: label,
+        image,
+        photos: photosFor(productId, dir, image),
+      };
+    }),
   };
 }
 
@@ -98,44 +127,29 @@ export const groups: Group[] = [
   },
 ];
 
-/** Grupos y categorías que se publican: solo los que ya tienen productos. */
-export const catalog: Group[] = groups
-  .map((g) => ({ ...g, categories: g.categories.filter((c) => c.products.length > 0) }))
-  .filter((g) => g.categories.length > 0);
-
-export const categoryHref = (groupId: string, categoryId: string) =>
-  `/indumentaria/${groupId}/${categoryId}`;
-
-export const findProduct = (id: string) =>
-  groups.flatMap((g) => g.categories.flatMap((c) => c.products)).find((p) => p.id === id);
-
-export const models = {
-  /** Modelo 2: protagonista de la portada. */
-  hero: {
-    src: `${CLOTHING}/modelos/modelo-2.png`,
-    width: 672,
-    height: 1479,
-    alt: "Modelo de NEOKULT con campera estampada, pantalón ancho verde y un ramo de flores",
-  },
-};
-
-/** Prenda del catálogo que coincide visualmente con la que viste el modelo 2. */
-export const heroLookId = "campera-2";
+/** Categorías que se publican: solo las que ya tienen productos. */
+export const categories: Category[] = groups
+  .flatMap((g) => g.categories)
+  .filter((c) => c.products.length > 0);
 
 const perfume = (
   n: number,
   contentBox: Perfume["contentBox"],
-  shelfScale = 1,
+  scale = 1,
   extra: Partial<Product> = {},
-): Perfume => ({
+): Perfume => {
+  const image = `${BASE}/Perfumes/perfume-${n}.png`;
+  return {
   id: `perfume-${n}`,
   name: `Perfume ${String(n).padStart(2, "0")}`,
   category: "Perfumería",
-  image: `${BASE}/Perfumes/perfume-${n}.png`,
+  image,
+  photos: photosFor(`perfume-${n}`, `${BASE}/Perfumes`, image),
   contentBox,
-  shelfScale,
+  scale,
   ...extra,
-});
+  };
+};
 
 export const perfumes: Perfume[] = [
   perfume(1, [150, 66, 866, 934]),
@@ -152,21 +166,3 @@ export const perfumes: Perfume[] = [
   perfume(7, [206, 37, 809, 985], 1.08),
   perfume(8, [250, 91, 782, 949]),
 ];
-
-/**
- * Geometría de estanteria.jpeg (767×1312). `floor` es la línea donde apoyan
- * los frascos y `top` el borde inferior del estante de arriba (luz LED).
- * `items` son índices de `perfumes`, en orden de recorrido.
- */
-export const shelf = {
-  image: `${BASE}/Perfumes/estanteria.jpeg`,
-  width: 767,
-  height: 1312,
-  rows: [
-    { top: 38, floor: 258, items: [0, 1] },
-    { top: 292, floor: 515, items: [2] },
-    { top: 546, floor: 764, items: [3, 4] },
-    { top: 800, floor: 1010, items: [5] },
-    { top: 1056, floor: 1250, items: [6, 7] },
-  ],
-};

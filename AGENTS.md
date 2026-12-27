@@ -22,7 +22,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Objetivo
 
-Web de presentación de NEOKULT (indumentaria urbana y perfumes). Prioridad absoluta: **mobile**. Navegación por pantallas: inicio → Indumentaria / Perfumería → categoría → producto.
+Web de presentación de NEOKULT (indumentaria urbana y perfumes). Prioridad absoluta: **mobile**. Navegación: inicio (presentación de marca) → Indumentaria / Perfumería → producto. La marca se siente propia y mínima: pocos elementos, cada uno con intención.
 
 ## Alcance actual
 
@@ -53,15 +53,15 @@ npm start        # sirve el build
 
 ```
 src/app/                  layout (Shell), rutas, globals.css, icon.svg
-src/data/catalog.ts       productos, rutas de imágenes, geometría de la estantería
+src/data/catalog.ts       productos, fotos y categorías
 src/fonts/neokult.woff2   tipografía de marca (generada)
 scripts/                  build-brand-font.py y neokult-glyphs.json
 src/components/
-  brand/                  Logo (Wordmark, Emblem), Star, Tape, paths.ts (emblema)
-  layout/                 Shell, Header, Screen, crumbs.ts, context.ts
-  screens/                Home, ClothingMenu, CategoryScreen, Perfumery
-  carousel/               ProductCarousel
-  viewer/                 ProductViewer (detalle a pantalla completa)
+  brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, Tape, paths.ts
+  layout/                 Shell, Header, StarVeil, sections.ts, context.ts
+  screens/                Home, Clothing, Perfumery, SectionShell
+  product/                ProductCard, ProductView, Gallery
+  motion.ts               curva de animación compartida
 public/images/            Indumentaria/…, Perfumes/…
 ```
 
@@ -78,85 +78,69 @@ public/images/            Indumentaria/…, Perfumes/…
 
 ## Imágenes
 
-- Originales PNG/JPEG sin modificar en `public/images/`, respetando las carpetas originales (con espacios y mayúsculas).
+- Originales sin modificar en `public/images/`, respetando las carpetas (con espacios y mayúsculas). Los modelos y la estantería ya no se muestran, pero se conservan.
 - Las rutas se declaran **solo** en `catalog.ts`.
-- Archivos: `tipo-N.png` (`remera-1.png`, `perfume-3.png`). Prendas y perfumes: PNG cuadrado 1024×1024 con transparencia.
-- Usar siempre `next/image` con `fill` + `sizes` dentro de una caja de proporción fija (evita CLS).
+- Foto principal: `tipo-N.png`, PNG cuadrado 1024×1024 con transparencia.
+- Usar siempre `next/image` con `fill` + `sizes` dentro de una caja de proporción fija.
 
-### Agregar una prenda
+### Sumar reverso, foto puesta o detalle
 
-1. Copiar el PNG a la carpeta de su categoría con el número siguiente.
-2. Subir el `count` en la llamada `series(...)`.
+1. Copiar el archivo junto a la foto principal (`remera-1-reverso.png`, `remera-1-puesta.jpg`).
+2. Declararlo en `extraPhotos` de `catalog.ts`:
+   `"remera-1": { back: "remera-1-reverso.png", worn: "remera-1-puesta.jpg" }`
 
-Las categorías declaradas con `soon(...)` **no se muestran** (ni el grupo si queda vacío). No agregar carteles de "Próximamente". Al reemplazar `soon` por `series`, aparecen solas la ruta, el menú y las pestañas.
+El orden (frente, reverso, puesta, detalle) y el asomo de la siguiente foto son automáticos. `worn` cubre todo el marco (`object-cover`, ideal vertical); las demás se muestran completas. Nunca duplicar ni reutilizar fotos de otro producto.
 
-### Agregar un perfume
+### Agregar una prenda o perfume
 
-1. PNG en `public/images/Perfumes/`.
-2. Agregar `perfume(n, contentBox, shelfScale)`; `contentBox` es el área no transparente `[x0, y0, x1, y1]` (con Pillow: `im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()`).
-3. Ubicar su índice en `shelf.rows` (máximo 2 por estante; los 5 estantes ya están ocupados).
-
-### Datos opcionales
-
-`brand`, `price`, `sizes`, `description` aparecen en el detalle cuando se completan. Para prendas, extender `series` o sobrescribir el producto. El único perfume con marca es el 6 (Versace Crystal Emerald, Eau de Parfum), leído de su etiqueta.
+- Prenda: copiar el PNG y subir el `count` en `series(...)`. Las categorías `soon(...)` no se muestran.
+- Perfume: copiar el PNG y agregar `perfume(n, contentBox, scale)`; `contentBox` es el área no transparente `[x0, y0, x1, y1]` (Pillow: `im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()`).
+- `brand`, `price`, `sizes`, `description` aparecen solos cuando se completan.
 
 ## Identidad visual
 
-La marca es **blanco y negro puros** e invasiva; el color lo aportan solo los productos (y la luz LED cálida de la estantería).
-
-- Nombre: se escribe como texto con la tipografía propia (`Wordmark` o `font-brand`), nunca como imagen.
-- Emblema: vector en `brand/paths.ts` (`Emblem`, `Orbit`, `EmblemStar`).
-- Portada: estrella en su órbita arriba y NEOKULT a todo el ancho. El modelo es fondo secundario, en blanco y negro y atenuado; no devolverle protagonismo.
-- `Tape`: cinta "NEOKULT ✦ STREETWEAR", recurso repetido en las secciones.
-- Emblema o wordmark gigantes en baja opacidad detrás de productos, nunca encima.
-- Secciones de ropa: bloque negro con título `font-black` + fondo blanco para las prendas.
-- Bordes rectos en botones (sin píldoras ni círculos).
-- Frase "Indumentaria streetwear" es la del logo; no sumar eslóganes sin aprobación.
+- Blanco y negro puros; el color lo aportan solo los productos.
+- Nombre: texto con la tipografía propia, nunca imagen.
+- **Corte estrella** (`.notch`): esquinas cóncavas en botones, filtros, tarjetas y marcos. No usar píldoras ni esquinas redondeadas.
+- La estrella marca la sección activa y es la transición desde la portada (`StarVeil`).
+- Portada: nombre vertical a todo el alto, emblema y dos puertas. Sin modelos, productos ni promociones.
+- Ropa sobre blanco (grilla pareja); perfumes sobre negro (dos columnas desfasadas).
+- `Tape` solo como cierre de cada listado.
 
 ## Navegación
 
 | Ruta | Pantalla |
 |---|---|
-| `/` | Inicio: marca y dos entradas |
-| `/indumentaria` | Menú de grupos |
-| `/indumentaria/[grupo]/[categoria]` | Carrusel (estáticas; `dynamicParams = false`) |
-| `/perfumeria` | Estantería |
+| `/` | Portada, sin header |
+| `/indumentaria` | Todas las prendas, con filtro por categoría |
+| `/perfumeria` | Todos los perfumes |
 
-- Cada ruta es una `Screen` de `h-dvh` **sin scroll vertical**. No volver al scroll continuo entre secciones.
-- El header es fijo y siempre visible (también sobre el detalle): botón volver, migas (`layout/crumbs.ts`) y emblema al inicio. Toda pantalla nueva debe sumar su miga.
-- "Volver" sube un nivel. Las pestañas de categoría usan `replace`.
-- Carruseles: scroll horizontal nativo con `snap-x`. No fijar `touch-action`.
+- Los listados usan el scroll vertical del documento. No bloquearlo ni interceptar gestos.
+- Header: emblema (inicio) y las dos secciones; con un producto abierto, "Volver".
+- Las rutas viejas por categoría redirigen a `/indumentaria`.
 
 ## Detalle de producto
 
-- `openViewer({ items, index, scope, variant })`.
-- La imagen "vuela" desde el elemento `data-source="scope:id"` (FLIP con `animate` de Motion) y vuelve al cerrar; el carrusel queda en el último producto visto. El origen debe ser una caja cuadrada, igual que el destino.
-- Abrir agrega una entrada al historial: el volver del header, el "atrás" del celular y Escape cierran (`history.back()`). El nombre del producto aparece como última miga.
-- El fondo queda `inert` mientras está abierto.
+- `openViewer({ product, source, variant })`.
+- Marco fijo; dentro, `Gallery` con scroll horizontal nativo y `snap`. Sin flechas, puntos ni contador.
+- La imagen viaja desde `data-source` hasta el marco y vuelve al cerrar (si se está en la primera foto).
+- Abrir agrega una entrada al historial: "Volver", el atrás del celular y Escape cierran.
 
-## Animaciones
+## Animaciones y rendimiento
 
-- Solo `transform` y `opacity`. Duraciones de 0,25–0,9 s, sin rebotes.
-- Carrusel 3D: valores derivados del scroll con `useScroll`/`useTransform` (sin re-render por frame).
-- Animaciones continuas (CSS) livianas; solo está montada la pantalla actual.
-- `prefers-reduced-motion`: `MotionConfig reducedMotion="user"`, `useReducedMotion` en carrusel y visor, y reglas en `globals.css`.
-
-## Rendimiento
-
-- Cada ruta carga solo sus imágenes.
-- Solo la foto de portada usa `preload` + `fetchPriority="high"`.
-- El visor carga el producto actual y sus dos vecinos.
-- Sin `blur`/`backdrop-filter`, sin WebGL.
+- Solo `transform` y `opacity`, sin rebotes. Nada de JS durante los gestos.
+- Sin `blur`, `backdrop-filter`, WebGL ni `drop-shadow` en listados.
+- `.reveal` solo en la entrada; la única animación continua es la cinta del pie.
+- Respetar `prefers-reduced-motion` (CSS y `useReducedMotion`).
 
 ## Responsive
 
-- Base mobile; `md` (≥768) carruseles más anchos y flechas; `lg` (≥1024) composiciones en columnas; `short` horizontal.
-- Productos dimensionados con container queries (`cqw`/`cqh`) para entrar en cualquier alto.
+Base mobile. La portada se acuesta en horizontal o ≥1024 px; las grillas suman columnas en `md`/`lg`; `short` es celular acostado.
 
 ## Verificación antes de entregar
 
-`npm run lint`, `npm run build` y revisión manual en 360×560, 390×740, 844×390, 768×1024 y 1440×810: navegación y volver entre pantallas, swipe de carruseles, apertura/cierre del detalle, consola sin errores. Falta probar en dispositivos físicos (especialmente Safari iOS).
+`npm run lint`, `npm run build` y revisión en 320×568, 360×560, 390×844, 430×932, 844×390 y 1440×810: sin desborde horizontal, scroll vertical, swipe de la galería, apertura/cierre y consola limpia. Falta probar en dispositivos físicos.
 
 ## Recursos faltantes
 
-Sin imágenes (ocultos hasta tenerlas): chombas, suéteres, pantalones mom, jogging baggy con frisa, shorts, gorras, pilusos, boinas, bandoleras. Sin datos: nombres, precios, talles, descripciones (y marcas, salvo el perfume 6).
+Fotos de reverso y puestas de todos los productos. Categorías sin imágenes: chombas, suéteres, pantalones mom, jogging baggy con frisa, shorts, gorras, pilusos, boinas, bandoleras. Sin datos: nombres, precios, talles, descripciones (y marcas, salvo el perfume 6).

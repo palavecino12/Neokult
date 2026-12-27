@@ -1,16 +1,16 @@
 import { Star } from "./Star";
 
-type Props = { className?: string; inverted?: boolean; reverse?: boolean };
+type Props = { className?: string; inverted?: boolean };
 
-/** Cinta de marca. Solo se mueve en la sección visible (ver globals.css). */
-export function Tape({ className = "", inverted, reverse }: Props) {
+/** Cinta de marca. Cierra cada listado. */
+export function Tape({ className = "", inverted }: Props) {
   return (
     <div
       aria-hidden
       className={`pointer-events-none overflow-hidden border-y-2 py-1 ${inverted ? "border-black bg-white text-black" : "border-white bg-black text-white"} ${className}`}
     >
       {/* Dos mitades iguales: al correr -50% el ciclo no se nota. */}
-      <div className={`tape-track flex w-max ${reverse ? "tape-reverse" : ""}`}>
+      <div className="tape-track flex w-max">
         {[0, 1].map((half) => (
           <div key={half} className="flex shrink-0">
             {Array.from({ length: 8 }, (_, i) => (

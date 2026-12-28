@@ -1,10 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
-import { Emblem } from "@/components/brand/Logo";
-import { Star } from "@/components/brand/Star";
-import { EASE } from "@/components/motion";
 import { SECTIONS } from "./sections";
 
 type Props = {
@@ -14,8 +11,10 @@ type Props = {
 };
 
 export function Header({ pathname, onClose }: Props) {
+  const otherSection = SECTIONS.find((section) => section.href !== pathname) ?? SECTIONS[0];
+
   return (
-    <header className="fixed inset-x-0 top-0 z-[60] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between bg-black px-3 pt-[env(safe-area-inset-top)] text-white md:px-12">
+    <header className="fixed inset-x-0 top-0 z-[60] flex h-[calc(4.25rem+env(safe-area-inset-top))] items-center justify-between bg-black px-3 pt-[env(safe-area-inset-top)] text-white md:px-12">
       {onClose ? (
         <button
           type="button"
@@ -26,37 +25,41 @@ export function Header({ pathname, onClose }: Props) {
           Volver
         </button>
       ) : (
-        <Link href="/" aria-label="Ir al inicio" className="press flex h-11 items-center">
-          <Emblem className="h-8 w-auto" />
+        <Link href="/" aria-label="Ir al inicio" className="press flex h-12 items-center">
+          <span className="relative h-8 aspect-[718/392]">
+            <Image
+              src="/images/logo/nk-mark.png"
+              alt=""
+              fill
+              sizes="59px"
+              priority
+              className="object-contain"
+            />
+          </span>
         </Link>
       )}
 
-      <nav aria-label="Secciones" className="flex">
-        {SECTIONS.map((section) => {
-          const active = pathname === section.href;
-          return (
-            <Link
-              key={section.href}
-              href={section.href}
-              aria-current={active ? "page" : undefined}
-              // Con un producto abierto, las secciones quedan fuera de juego.
-              inert={onClose !== null}
-              className={`relative flex h-11 items-center px-2.5 font-display text-lg font-black uppercase transition-opacity ${active ? "" : "opacity-45"} ${onClose && !active ? "invisible" : ""}`}
-            >
-              {section.label}
-              {active && (
-                <motion.span
-                  layoutId="nav-star"
-                  transition={{ duration: 0.45, ease: EASE }}
-                  className="absolute inset-x-0 -bottom-0.5 flex justify-center"
-                >
-                  <Star className="size-2.5" />
-                </motion.span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
+      {!onClose && (
+        <nav aria-label="Cambiar de sección">
+          <Link
+            href={otherSection.href}
+            className="header-switch press flex h-10 items-center gap-2 px-1.5 font-display text-lg font-black uppercase text-black"
+          >
+            {otherSection.variant === "perfume" ? (
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-[2.2]">
+                <path d="M9 5h6M10 5v3h4V5M8 8h8l1 2v9H7v-9l1-2Z" />
+                <path d="M10 12h4" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-[2.2]">
+                <path d="m8 5 4 3 4-3 3 3v5l-3-1v8H8v-8l-3 1V8l3-3Z" />
+                <path d="M8 12h8" />
+              </svg>
+            )}
+            {otherSection.label}
+          </Link>
+        </nav>
+      )}
     </header>
   );
 }

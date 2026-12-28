@@ -37,9 +37,8 @@ export function Clothing() {
                 type="button"
                 aria-pressed={active}
                 onClick={(e) => choose(f.id, e.currentTarget)}
-                className={`press relative isolate h-11 shrink-0 cursor-pointer px-4 font-display text-base font-bold uppercase ${active ? "text-white" : "text-black"}`}
+                className={`filter-button press inline-flex shrink-0 items-center justify-center cursor-pointer font-display text-base font-bold uppercase ${active ? "filter-button--active text-white" : "text-black"}`}
               >
-                <span aria-hidden className={`notch absolute inset-0 -z-10 [--cut:10px] ${active ? "bg-black" : "bg-[#f1f1f1]"}`} />
                 {f.label}
               </button>
             );

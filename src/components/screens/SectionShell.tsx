@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { Tape } from "@/components/brand/Tape";
 
-/** Pantalla de categoría: scroll vertical natural y la cinta como cierre. */
+/** Pantalla de categoría: scroll vertical natural. */
 export function SectionShell({ title, dark, children }: { title: string; dark?: boolean; children: ReactNode }) {
   return (
     <main
@@ -11,9 +10,6 @@ export function SectionShell({ title, dark, children }: { title: string; dark?: 
         {title}
       </h1>
       {children}
-      <div className="py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <Tape inverted={!dark} className="-mx-4 -rotate-2" />
-      </div>
     </main>
   );
 }

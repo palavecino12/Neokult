@@ -16,6 +16,9 @@ export function Home() {
     <main aria-label="Inicio" className="home bg-black text-white">
       <h1 className="home-name">
         <SplitWordmark className="home-word" />
+        <span className="hero-orbit home-subtitle mt-2 block text-center font-display text-base font-bold uppercase tracking-wide">
+          Indumentaria streetwear
+        </span>
       </h1>
 
       <div className="home-mark">
@@ -23,22 +26,19 @@ export function Home() {
           <Orbit className="hero-orbit h-auto w-full" />
           <EmblemStar className="hero-star absolute inset-0 size-full" />
         </div>
-        <p className="hero-orbit mt-3 text-center text-sm">Indumentaria streetwear</p>
       </div>
 
       <nav aria-label="Secciones" className="home-doors">
-        {SECTIONS.map((section, i) => {
+        {[...SECTIONS].reverse().map((section, i) => {
           const dark = section.variant === "perfume";
           return (
             <Link
               key={section.href}
               href={section.href}
               onClick={(e) => enterSection(section.href, e)}
-              className={`door press relative isolate flex items-end px-4 pb-3 font-display text-[clamp(1.6rem,8vw,2.5rem)] font-black uppercase leading-none ${dark ? "text-white" : "text-black"}`}
+              className={`door press flex items-center justify-center text-center font-display text-[clamp(1.6rem,8vw,2.5rem)] font-black uppercase leading-none ${dark ? "door--dark text-white" : "text-black"}`}
               style={{ animationDelay: `${0.55 + i * 0.1}s` }}
             >
-              <span aria-hidden className="notch absolute inset-0 -z-10 bg-white" />
-              {dark && <span aria-hidden className="notch absolute inset-[2px] -z-10 bg-black" />}
               {section.label}
             </Link>
           );

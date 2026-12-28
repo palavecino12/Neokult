@@ -57,7 +57,7 @@ src/data/catalog.ts       productos, fotos y categorías
 src/fonts/neokult.woff2   tipografía de marca (generada)
 scripts/                  build-brand-font.py y neokult-glyphs.json
 src/components/
-  brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, Tape, paths.ts
+  brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, paths.ts
   layout/                 Shell, Header, StarVeil, sections.ts, context.ts
   screens/                Home, Clothing, Perfumery, SectionShell
   product/                ProductCard, ProductView, Gallery
@@ -67,7 +67,7 @@ public/images/            Indumentaria/…, Perfumes/…
 
 ## Tipografía de marca
 
-`font-brand` ("Neokult Display") tiene **solo N E O K U L T y espacio** (mayúsculas; las minúsculas usan el mismo glifo). Cualquier otra letra cae en Barlow Condensed: no usarla en textos generales. Para editar o sumar letras: `scripts/neokult-glyphs.json` (CAP 700, UPM 1000, hueco en sentido contrario al exterior) y `python3 scripts/build-brand-font.py` (requiere `fonttools` y `brotli`).
+`font-brand` ("Neokult Display") tiene **solo N E O K U L T y espacio** (mayúsculas; las minúsculas usan el mismo glifo). Cualquier otra letra cae en Barlow Condensed: no usarla en textos generales. Para editar o sumar letras: `scripts/neokult-glyphs.json` (CAP 700, UPM 1000, hueco en sentido contrario al exterior; E, O, U y T tienen overshoot fuera de 0..700) y `python3 scripts/build-brand-font.py` (requiere `fonttools` y `brotli`). Los SVG del wordmark usan `viewBox` de alto 730 con la base en `y=716` para que ese overshoot no se recorte.
 
 ## Convenciones de código
 
@@ -101,11 +101,11 @@ El orden (frente, reverso, puesta, detalle) y el asomo de la siguiente foto son 
 
 - Blanco y negro puros; el color lo aportan solo los productos.
 - Nombre: texto con la tipografía propia, nunca imagen.
-- **Corte estrella** (`.notch`): esquinas cóncavas en botones, filtros, tarjetas y marcos. No usar píldoras ni esquinas redondeadas.
+- **Corte estrella** (`.notch`): esquinas cóncavas en botones, filtros y marcos. No usar píldoras ni esquinas redondeadas.
+- **Tarjetas de producto**: cuadradas, con esquinas redondeadas (`rounded-2xl`) y el emblema de la marca como marca de agua detrás de la foto.
 - La estrella marca la sección activa y es la transición desde la portada (`StarVeil`).
 - Portada: nombre vertical a todo el alto, emblema y dos puertas. Sin modelos, productos ni promociones.
 - Ropa sobre blanco (grilla pareja); perfumes sobre negro (dos columnas desfasadas).
-- `Tape` solo como cierre de cada listado.
 
 ## Navegación
 
@@ -122,15 +122,15 @@ El orden (frente, reverso, puesta, detalle) y el asomo de la siguiente foto son 
 ## Detalle de producto
 
 - `openViewer({ product, source, variant })`.
-- Marco fijo; dentro, `Gallery` con scroll horizontal nativo y `snap`. Sin flechas, puntos ni contador.
-- La imagen viaja desde `data-source` hasta el marco y vuelve al cerrar (si se está en la primera foto).
+- La misma tarjeta completa del listado (con su franja de marca, nombre y precio) queda detrás, más abajo e inclinada; la foto sale adelante, más arriba y hacia el lado contrario. `Gallery` mantiene scroll horizontal nativo y `snap`.
+- Al abrir y cerrar, la tarjeta viaja desde `data-card` y la foto desde `data-source` (recorrido inverso al cerrar si se está en la primera foto). El panel solo muestra talles y descripción si existen.
 - Abrir agrega una entrada al historial: "Volver", el atrás del celular y Escape cierran.
 
 ## Animaciones y rendimiento
 
 - Solo `transform` y `opacity`, sin rebotes. Nada de JS durante los gestos.
 - Sin `blur`, `backdrop-filter`, WebGL ni `drop-shadow` en listados.
-- `.reveal` solo en la entrada; la única animación continua es la cinta del pie.
+- `.reveal` solo en la entrada; no hay animaciones continuas.
 - Respetar `prefers-reduced-motion` (CSS y `useReducedMotion`).
 
 ## Responsive

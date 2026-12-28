@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import type { Product } from "@/data/catalog";
+import { CardFace } from "./CardFace";
+import { CardFooter } from "./CardFooter";
 
-/** Posición del lienzo de la foto dentro de la tarjeta (en % de la caja). */
-export type Frame = { width: string; left: string; top: string };
+/** Posición del lienzo de la foto dentro del área de imagen (unidades de container query). */
+export type Frame = { width: string; left: string; bottom: string };
 
 type Props = {
   product: Product;
@@ -18,10 +20,21 @@ type Props = {
 export function ProductCard({ product, source, dark, eager, frame, onOpen }: Props) {
   return (
     <button type="button" onClick={onOpen} className="press block w-full cursor-pointer text-left">
-      <span className={`relative isolate block overflow-hidden ${dark ? "aspect-[3/4]" : "aspect-[4/5]"}`}>
-        <span aria-hidden className={`notch absolute inset-0 -z-10 ${dark ? "plate-dark" : "bg-[#f1f1f1]"}`} />
-        <span className={`absolute ${frame ? "inset-x-[8%] inset-y-[10%]" : "inset-x-[4%] top-1/2 aspect-square -translate-y-1/2"}`}>
-          <span data-source={source} className="absolute block aspect-square" style={frame ?? { width: "100%" }}>
+      <span
+        data-card={source}
+        className={`relative isolate flex aspect-square flex-col overflow-hidden rounded-2xl ${
+          dark ? "text-white" : "text-black"
+        }`}
+      >
+        <CardFace dark={dark} className="absolute inset-0 -z-10" />
+        <span className="relative min-h-0 flex-1 [container-type:size]">
+          <span
+            data-source={source}
+            className={`absolute block aspect-square ${
+              frame ? "" : "left-1/2 top-1/2 w-[min(100cqw,112cqh)] -translate-x-1/2 -translate-y-1/2"
+            }`}
+            style={frame}
+          >
             <Image
               src={product.image}
               alt=""
@@ -33,11 +46,7 @@ export function ProductCard({ product, source, dark, eager, frame, onOpen }: Pro
             />
           </span>
         </span>
-      </span>
-      <span className="block px-1 pt-2">
-        {product.brand && <span className="block text-xs opacity-60">{product.brand}</span>}
-        <span className="block font-display text-lg font-bold uppercase leading-tight">{product.name}</span>
-        {product.price && <span className="block text-sm">{product.price}</span>}
+        <CardFooter product={product} dark={dark} className="relative z-10" />
       </span>
     </button>
   );

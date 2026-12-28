@@ -3,7 +3,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useId, useState } from "react";
 import { EASE } from "@/components/motion";
-import { OrbitRing } from "@/components/ui/Orbit";
 import { MAPS_EMBED_URL, MAPS_URL, STORE } from "@/data/store";
 
 const Pin = () => (
@@ -26,7 +25,7 @@ export function StoreInfo() {
   const mapId = useId();
 
   return (
-    <footer className="mx-auto max-w-3xl px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-10 text-center text-white">
+    <footer className="mx-auto max-w-3xl px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-10 text-center">
       <h2 className="sr-only">El local</h2>
       <p className="flex items-center justify-center gap-2 font-display text-[clamp(2rem,9vw,3.25rem)] font-black uppercase leading-none">
         <Pin />
@@ -44,10 +43,8 @@ export function StoreInfo() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={mapId}
-        className="orbit-button orbit-button--solid press relative isolate mt-6 inline-flex h-12 cursor-pointer items-center gap-2 px-9 font-display text-xl font-black uppercase text-black"
+        className="btn btn--solid press mt-6 inline-flex h-12 cursor-pointer items-center gap-2 px-5 font-display text-xl font-black uppercase"
       >
-        <span aria-hidden className="orbit-fill absolute inset-0 -z-10 rounded-[50%] bg-white" />
-        <OrbitRing className="rotate-6 text-white" />
         <Pin />
         {open ? "Cerrar mapa" : "Ver mapa"}
       </button>
@@ -63,14 +60,14 @@ export function StoreInfo() {
               className="overflow-hidden"
               onAnimationComplete={() => document.getElementById(mapId)?.scrollIntoView({ block: "nearest", behavior: "smooth" })}
             >
-              <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-white/40">
+              <div className="mt-6 overflow-hidden">
                 <iframe
                   title={`Mapa: ${STORE.address}, ${STORE.city}`}
                   src={MAPS_EMBED_URL}
                   referrerPolicy="no-referrer-when-downgrade"
-                  className="map-frame block h-[clamp(12rem,36svh,20rem)] w-full border-0"
+                  className="map-frame btn block h-[clamp(12rem,36svh,20rem)] w-full"
                 />
-                <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="press flex min-h-12 items-center justify-center gap-2 border-t border-white/40 font-display text-lg font-bold uppercase">
+                <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="btn press mt-2 flex min-h-12 items-center justify-center gap-2 font-display text-lg font-black uppercase">
                   <Pin />
                   Abrir en Google Maps
                 </a>

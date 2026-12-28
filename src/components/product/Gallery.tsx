@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useRef, useState, type PointerEvent, type Ref, type RefObject } from "react";
-import { OrbitRing } from "@/components/ui/Orbit";
 import type { Product, View } from "@/data/catalog";
 
 const VIEW_LABEL: Record<View, string> = {
@@ -126,9 +125,8 @@ export function Gallery({ product, placeholder, flying, trackRef, firstRef }: Pr
                 aria-current={i === index}
                 className={`press flex w-18 cursor-pointer flex-col items-center gap-0.5 transition-opacity ${i === index ? "" : "opacity-70 hover:opacity-100"}`}
               >
-                <span className="spotlight spotlight--strong relative block size-14 short:size-11">
+                <span className={`spotlight spotlight--strong relative block size-14 rounded-[5px] border-2 short:size-11 ${i === index ? "border-(--ink)" : "border-transparent"}`}>
                   <Image src={photo.src} alt="" fill sizes="56px" className="object-contain p-1" />
-                  {i === index && <OrbitRing className="-rotate-12" />}
                 </span>
                 <span className="font-display text-sm font-bold uppercase">{VIEW_LABEL[photo.view]}</span>
               </button>

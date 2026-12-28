@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Star } from "@/components/brand/Star";
-import { OrbitRing } from "@/components/ui/Orbit";
 import { MODELS } from "@/data/store";
 
 const number = (i: number) => String(i + 1).padStart(2, "0");
@@ -38,8 +37,7 @@ export function ModelsCarousel() {
         <h2 id="modelos-title" className="font-display text-[clamp(3rem,14vw,7rem)] font-black uppercase leading-[0.82]">
           Modelos
         </h2>
-        <Link href="/indumentaria" className="orbit-button press relative flex h-11 items-center px-5 font-display text-lg font-bold uppercase">
-          <OrbitRing className="-rotate-6" />
+        <Link href="/indumentaria" className="btn btn--solid press flex h-11 items-center px-4 font-display text-lg font-black uppercase">
           Ver ropa
         </Link>
       </div>

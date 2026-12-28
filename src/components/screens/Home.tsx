@@ -6,7 +6,6 @@ import { useShell } from "@/components/layout/context";
 import { SECTIONS } from "@/components/layout/sections";
 import { ModelsCarousel } from "@/components/store/ModelsCarousel";
 import { StoreInfo } from "@/components/store/StoreInfo";
-import { OrbitRing } from "@/components/ui/Orbit";
 
 /** Portada de marca y, debajo, los modelos y el local. */
 export function Home() {
@@ -30,18 +29,20 @@ export function Home() {
         </div>
 
         <nav aria-label="Secciones" className="home-doors">
-          {SECTIONS.map((section, i) => (
-            <Link
-              key={section.href}
-              href={section.href}
-              onClick={(e) => enterSection(section.href, e)}
-              className="door orbit-button press relative flex items-center justify-center font-display text-[clamp(1.5rem,7vw,2.25rem)] font-black uppercase leading-none"
-              style={{ animationDelay: `${0.55 + i * 0.1}s` }}
-            >
-              <OrbitRing className={i ? "rotate-6" : "-rotate-6"} />
-              {section.label}
-            </Link>
-          ))}
+          {[...SECTIONS].reverse().map((section, i) => {
+            const dark = section.variant === "perfume";
+            return (
+              <Link
+                key={section.href}
+                href={section.href}
+                onClick={(e) => enterSection(section.href, e)}
+                className={`door press flex items-center justify-center text-center font-display text-[clamp(1.6rem,8vw,2.5rem)] font-black uppercase leading-none ${dark ? "door--dark text-white" : "text-black"}`}
+                style={{ animationDelay: `${0.55 + i * 0.1}s` }}
+              >
+                {dark ? section.label : "Indumentaria"}
+              </Link>
+            );
+          })}
         </nav>
 
         <a href="#modelos" className="home-cue" aria-label="Ver modelos y local">

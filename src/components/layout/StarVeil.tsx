@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { STAR_PATH } from "@/components/brand/Star";
 
-export type Veil = { href: string; x: number; y: number; scale: number };
+export type Veil = { href: string; x: number; y: number; scale: number; dark: boolean };
 
 /** La estrella crece desde el dedo hasta tapar la pantalla (solo transform/opacity). */
 export function StarVeil({ veil, onCovered }: { veil: Veil; onCovered: () => void }) {
@@ -22,7 +22,7 @@ export function StarVeil({ veil, onCovered }: { veil: Veil; onCovered: () => voi
         transition={{ duration: 0.55, ease: [0.6, 0, 0.3, 1] }}
         onAnimationComplete={onCovered}
       >
-        <path d={STAR_PATH} fill="#000" stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <path d={STAR_PATH} fill={veil.dark ? "#000" : "#e7e7e7"} stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </motion.svg>
     </motion.div>
   );

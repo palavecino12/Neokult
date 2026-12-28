@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { useShell } from "@/components/layout/context";
 import { EASE } from "@/components/motion";
 import { ProductObject } from "@/components/product/ProductObject";
-import { OrbitRing } from "@/components/ui/Orbit";
 import { categories } from "@/data/catalog";
 import { SectionShell } from "./SectionShell";
 
@@ -28,10 +27,10 @@ export function Clothing() {
   };
 
   return (
-    <SectionShell title="Ropa">
+    <SectionShell title="Ropa" light>
       <div ref={top} className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))]" />
-      <div className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-10 bg-black">
-        <div role="group" aria-label="Filtrar por categoría" className="flex gap-1 overflow-x-auto overscroll-x-contain px-3 py-1 [scrollbar-width:none] md:px-12">
+      <div className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-10 bg-(--paper)">
+        <div role="group" aria-label="Filtrar por categoría" className="flex gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-2 [scrollbar-width:none] md:px-12">
           {FILTERS.map((f) => {
             const active = f.id === filter;
             return (
@@ -40,12 +39,10 @@ export function Clothing() {
                 type="button"
                 aria-pressed={active}
                 onClick={(e) => choose(f.id, e.currentTarget)}
-                className={`press relative flex h-11 shrink-0 cursor-pointer items-center px-4 font-display text-base font-bold uppercase transition-opacity ${active ? "" : "opacity-55 hover:opacity-100"}`}
+                className={`btn press relative isolate flex h-10 shrink-0 cursor-pointer items-center px-3 font-display text-base font-black uppercase ${active ? "text-(--paper)" : ""}`}
               >
                 {active && (
-                  <motion.span layoutId="filter-orbit" aria-hidden className="absolute inset-x-0.5 inset-y-1" transition={{ duration: 0.4, ease: EASE }}>
-                    <OrbitRing className="-rotate-3" />
-                  </motion.span>
+                  <motion.span layoutId="filter-fill" aria-hidden className="btn btn--solid absolute -inset-0.5 -z-10" transition={{ duration: 0.4, ease: EASE }} />
                 )}
                 {f.label}
               </button>

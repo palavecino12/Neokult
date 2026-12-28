@@ -27,18 +27,19 @@ a {
 .press { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s; }
 .press:active { transform: scale(0.95); }
 
-/* ---------- Órbita: el botón de la marca ----------
-   Un trazo ovalado e inclinado. Al pasar el cursor o presionar, se endereza
-   como si girara; el relleno (variante sólida) respira hacia adentro. */
-.orbit-ring { transition: rotate 0.5s cubic-bezier(0.22, 1, 0.36, 1), scale 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-.orbit-fill { transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
-.orbit-button--solid .orbit-ring { scale: 1.08 1.2; }
-@media (hover: hover) {
-  .orbit-button:hover .orbit-ring { rotate: 0deg; scale: 1.08 1.14; }
-  .orbit-button--solid:hover .orbit-ring { scale: 1.12 1.3; }
-  .orbit-button--solid:hover .orbit-fill { scale: 0.97 0.94; }
+/* ---------- Botones ----------
+   Los de la portada: blanco lleno o contorno, esquinas apenas redondeadas.
+   Toman el color del tema, así funcionan sobre negro y sobre gris claro. */
+:root { --paper: #000; --ink: #fff; }
+.theme-light { --paper: #e7e7e7; --ink: #000; color: var(--ink); }
+.btn {
+  border: 2px solid var(--ink);
+  border-radius: 5px;
 }
-.orbit-button:active .orbit-ring { rotate: 0deg; scale: 1; }
+.btn--solid {
+  background: var(--ink);
+  color: var(--paper);
+}
 
 /* ---------- Portada ----------
    Composición centrada: emblema arriba, nombre horizontal y puertas abajo. */
@@ -62,15 +63,24 @@ a {
 .home-word { width: 100%; }
 .home-mark { grid-area: mark; align-self: center; width: min(52vw, 30svh); }
 .home-doors {
+  position: relative;
+  top: clamp(-3rem, -5svh, -1rem);
   grid-area: doors;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  width: min(100%, 26rem);
-  padding-inline: 0.5rem;
-  margin-bottom: clamp(0rem, 3svh, 2rem);
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 100%;
 }
-.door { height: 3.75rem; }
+.door {
+  padding: 0.65rem 0.9rem;
+  border-radius: 5px;
+  background: #fff;
+}
+.door--dark {
+  border: 2px solid #fff;
+  background: #000;
+}
 .home-cue {
   position: absolute;
   bottom: max(0.25rem, env(safe-area-inset-bottom));
@@ -86,6 +96,7 @@ a {
 @media (orientation: landscape), (min-width: 1024px) {
   .home { --pad: 2rem; }
   .home-mark { width: min(40vw, 34svh); }
+  .door { padding: 0.55rem 1rem; }
 }
 
 /* Celular acostado: hay poca altura para emblema, nombre y puertas. */
@@ -94,7 +105,6 @@ a {
   .home-mark { width: 26svh; }
   .home-subtitle { display: none; }
   .home-name { width: min(100%, 150svh); }
-  .door { height: 3rem; }
 }
 
 /* ---------- Producto como objeto ----------
@@ -106,6 +116,7 @@ a {
 .spotlight--strong {
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.2) 60%, transparent);
 }
+.theme-light .spotlight { background: none; }
 .floor {
   position: absolute;
   inset: auto 14% 1% 14%;
@@ -113,6 +124,7 @@ a {
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), transparent);
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
 }
+.theme-light .floor { background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), transparent); }
 .tilt { perspective: 900px; }
 .tilt-body {
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
@@ -169,7 +181,8 @@ a {
 .models-slide[data-pos="right"] .models-figure { transform: rotateY(-22deg) scale(0.82); }
 .models-slide:not([data-pos="center"]) .models-number { opacity: 0; }
 
-.map-frame { filter: grayscale(1) invert(0.9) contrast(0.9); }
+.map-frame { filter: grayscale(1); }
+main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.9); }
 
 /* ---------- Animaciones ----------
    Solo transform y opacity. `backwards` para no dejar transforms al terminar. */
@@ -205,6 +218,6 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn { animation: none; }
-  .press, .orbit-ring, .orbit-fill, .floor, .lift, .tilt-body, .zoomable, .models-figure { transition: none; }
+  .press, .floor, .lift, .tilt-body, .zoomable, .models-figure { transition: none; }
   .tilt-body { transform: none; }
 }

@@ -43,7 +43,7 @@ export function Shell({ children }: { children: ReactNode }) {
       const y = event.clientY || window.innerHeight / 2;
       // Radio interno de la estrella de 100px ≈ 20px.
       const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      setVeil({ href, x, y, scale: reach / 19 });
+      setVeil({ href, x, y, scale: reach / 19, dark: href === "/perfumeria" });
     },
     [reduced],
   );

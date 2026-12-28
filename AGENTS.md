@@ -63,7 +63,7 @@ src/components/
   screens/                Home, Clothing, Perfumery, SectionShell
   product/                ProductObject, ProductView, Gallery, SizePicker
   store/                  ModelsCarousel, StoreInfo
-  ui/                     Orbit (botón/selección), Tilt (inclinación con mouse)
+  ui/                     Tilt (inclinación con mouse)
   motion.ts               curva de animación compartida
 public/images/            Indumentaria/…, Perfumes/…
 ```
@@ -101,10 +101,10 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 
 ## Identidad visual
 
-- Todo sobre negro, como la portada; el color lo aportan solo los productos.
+- Portada, modelos y perfumes sobre negro; **ropa sobre gris claro** (`.theme-light`), para diferenciarlas. El header siempre negro.
 - Nombre: texto con la tipografía propia, nunca imagen.
-- **Órbita** (`OrbitRing`): el óvalo del logo es el botón (`.orbit-button`) y la marca de selección. No usar rectángulos ni píldoras.
-- **Productos sin tarjeta**: objeto con luz propia (`.spotlight`), sombra de piso (`.floor`) y profundidad.
+- **Botones** (`.btn`, `.btn--solid`): los de la portada, lleno o contorno con radio 5px. Usan `--ink`/`--paper`; lo elegido va lleno.
+- **Productos sin tarjeta**: objeto con luz propia sobre negro (`.spotlight`), sombra de piso (`.floor`) y profundidad.
 - La estrella señala el modelo activo y es la transición desde la portada.
 
 ## Navegación

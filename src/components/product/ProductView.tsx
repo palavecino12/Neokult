@@ -33,7 +33,8 @@ type Props = { request: ViewerRequest; onClose: () => void; onClosed: () => void
  * medidas. La foto viaja desde la grilla (`data-source`) y vuelve al cerrar.
  */
 export function ProductView({ request, onClose, onClosed }: Props) {
-  const { product } = request;
+  const { product, variant } = request;
+  const light = variant === "clothing";
   const reduced = useReducedMotion();
   const dialog = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -114,14 +115,14 @@ export function ProductView({ request, onClose, onClosed }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label={product.name}
-      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain pt-[calc(4.25rem+env(safe-area-inset-top))] text-white outline-none short:overflow-hidden lg:overflow-hidden"
+      className={`fixed inset-0 z-50 overflow-y-auto overscroll-contain pt-[calc(4.25rem+env(safe-area-inset-top))] outline-none short:overflow-hidden lg:overflow-hidden ${light ? "theme-light" : "text-white"}`}
     >
       <motion.div
         aria-hidden
         initial={{ opacity: 0 }}
         animate={{ opacity: closing ? 0 : 1 }}
         transition={{ duration: reduced ? 0 : 0.28 }}
-        className="fixed inset-0 bg-black"
+        className="fixed inset-0 bg-(--paper)"
       />
 
       <div className="relative short:grid short:h-full short:grid-cols-2 lg:grid lg:h-full lg:grid-cols-[1.3fr_1fr]">

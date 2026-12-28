@@ -1,7 +1,7 @@
 "use client";
 
 import { useShell } from "@/components/layout/context";
-import { ProductCard, type Frame } from "@/components/product/ProductCard";
+import { ProductObject, type Frame } from "@/components/product/ProductObject";
 import { perfumes, type Perfume } from "@/data/catalog";
 import { SectionShell } from "./SectionShell";
 
@@ -27,17 +27,16 @@ export function Perfumery() {
   const { openViewer } = useShell();
 
   return (
-    <SectionShell title="Perfumería" dark>
-      {/* Dos columnas desfasadas: ritmo de vitrina, distinto al de la ropa. */}
-      <ul className="grid grid-cols-2 gap-x-2 gap-y-6 px-3 pb-12 pt-3 md:grid-cols-4 md:px-12">
+    <SectionShell title="Perfumes">
+      {/* Dos columnas desfasadas: ritmo de vitrina. */}
+      <ul className="grid grid-cols-2 gap-x-2 gap-y-6 px-2 pb-16 pt-3 md:grid-cols-4 md:gap-x-6 md:px-10">
         {perfumes.map((perfume, i) => (
           <li key={perfume.id} className="even:translate-y-10">
-            <div className="reveal" style={{ animationDelay: `${Math.min(i, 3) * 60}ms` }}>
-              <ProductCard
+            <div className="object-in">
+              <ProductObject
                 product={perfume}
                 source={`perfume:${perfume.id}`}
                 frame={frameFor(perfume)}
-                dark
                 eager={i < 4}
                 onOpen={() => openViewer({ product: perfume, source: `perfume:${perfume.id}`, variant: "perfume" })}
               />

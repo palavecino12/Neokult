@@ -28,7 +28,7 @@ Web de presentación de NEOKULT (indumentaria urbana y perfumes). Prioridad abso
 
 Solo frontend. **No** hay carrito, checkout, pagos, backend, base de datos, autenticación ni panel. No agregarlos sin pedido explícito.
 
-**No inventar** nombres comerciales, precios, marcas, talles ni descripciones. Lo que no existe no se muestra.
+**No inventar** nombres comerciales, marcas, materiales ni descripciones. Precios, talles y medidas de ropa son **datos de ejemplo** (pedidos para completar el diseño): viven solo en `src/data/commerce.ts` y la interfaz los avisa mientras `IS_EXAMPLE_DATA` sea `true`.
 
 ## Stack
 
@@ -53,14 +53,17 @@ npm start        # sirve el build
 
 ```
 src/app/                  layout (Shell), rutas, globals.css, icon.svg
-src/data/catalog.ts       productos, fotos y categorías
+src/data/                 catalog.ts (productos y fotos), commerce.ts (precios, talles,
+                          medidas), store.ts (local y modelos), format.ts
 src/fonts/neokult.woff2   tipografía de marca (generada)
 scripts/                  build-brand-font.py y neokult-glyphs.json
 src/components/
   brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, paths.ts
-  layout/                 Shell, Header, StarVeil, sections.ts, context.ts
+  layout/                 Shell, Header, StarVeil, sections.ts, context.ts, usePastHero.ts
   screens/                Home, Clothing, Perfumery, SectionShell
-  product/                ProductCard, ProductView, Gallery
+  product/                ProductObject, ProductView, Gallery, SizePicker
+  store/                  ModelsCarousel, StoreInfo
+  ui/                     Orbit (botón/selección), Tilt (inclinación con mouse)
   motion.ts               curva de animación compartida
 public/images/            Indumentaria/…, Perfumes/…
 ```
@@ -78,64 +81,60 @@ public/images/            Indumentaria/…, Perfumes/…
 
 ## Imágenes
 
-- Originales sin modificar en `public/images/`, respetando las carpetas (con espacios y mayúsculas). Los modelos y la estantería ya no se muestran, pero se conservan.
-- Las rutas se declaran **solo** en `catalog.ts`.
+- Originales sin modificar en `public/images/`, respetando las carpetas (con espacios y mayúsculas).
+- Las rutas se declaran **solo** en `catalog.ts` y `store.ts`.
 - Foto principal: `tipo-N.png`, PNG cuadrado 1024×1024 con transparencia.
 - Usar siempre `next/image` con `fill` + `sizes` dentro de una caja de proporción fija.
 
-### Sumar reverso, foto puesta o detalle
+### Sumar fotos a un producto
 
-1. Copiar el archivo junto a la foto principal (`remera-1-reverso.png`, `remera-1-puesta.jpg`).
-2. Declararlo en `extraPhotos` de `catalog.ts`:
-   `"remera-1": { back: "remera-1-reverso.png", worn: "remera-1-puesta.jpg" }`
+1. Copiar los archivos en la carpeta de la categoría (o en una subcarpeta).
+2. Declararlos en `photoSets` de `catalog.ts`, como `"remera-1"`:
+   `{ folder: "remera 1", front, back, worn, detail }` (todo opcional).
 
-El orden (frente, reverso, puesta, detalle) y el asomo de la siguiente foto son automáticos. `worn` cubre todo el marco (`object-cover`, ideal vertical); las demás se muestran completas. Nunca duplicar ni reutilizar fotos de otro producto.
+El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. La foto puesta se apoya abajo. Nunca reutilizar fotos de otro producto.
 
 ### Agregar una prenda o perfume
 
-- Prenda: copiar el PNG y subir el `count` en `series(...)`. Las categorías `soon(...)` no se muestran.
-- Perfume: copiar el PNG y agregar `perfume(n, contentBox, scale)`; `contentBox` es el área no transparente `[x0, y0, x1, y1]` (Pillow: `im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()`).
-- `brand`, `price`, `sizes`, `description` aparecen solos cuando se completan.
+- Prenda: copiar el PNG, subir el `count` en `series(...)` y cargar precio y talles en `commerce.ts`. Las categorías `soon(...)` no se muestran.
+- Perfume: copiar el PNG y agregar `perfume(n, contentBox, scale)`; `contentBox` es el área no transparente `[x0, y0, x1, y1]`.
 
 ## Identidad visual
 
-- Blanco y negro puros; el color lo aportan solo los productos.
+- Todo sobre negro, como la portada; el color lo aportan solo los productos.
 - Nombre: texto con la tipografía propia, nunca imagen.
-- **Corte estrella** (`.notch`): esquinas cóncavas en botones, filtros y marcos. No usar píldoras ni esquinas redondeadas.
-- **Tarjetas de producto**: cuadradas, con esquinas redondeadas (`rounded-2xl`) y el emblema de la marca como marca de agua detrás de la foto.
-- La estrella marca la sección activa y es la transición desde la portada (`StarVeil`).
-- Portada: nombre vertical a todo el alto, emblema y dos puertas. Sin modelos, productos ni promociones.
-- Ropa sobre blanco (grilla pareja); perfumes sobre negro (dos columnas desfasadas).
+- **Órbita** (`OrbitRing`): el óvalo del logo es el botón (`.orbit-button`) y la marca de selección. No usar rectángulos ni píldoras.
+- **Productos sin tarjeta**: objeto con luz propia (`.spotlight`), sombra de piso (`.floor`) y profundidad.
+- La estrella señala el modelo activo y es la transición desde la portada.
 
 ## Navegación
 
 | Ruta | Pantalla |
 |---|---|
-| `/` | Portada, sin header |
-| `/indumentaria` | Todas las prendas, con filtro por categoría |
-| `/perfumeria` | Todos los perfumes |
+| `/` | Portada; debajo, modelos y local |
+| `/indumentaria` | Ropa, con filtro por categoría, y local al pie |
+| `/perfumeria` | Perfumes y local al pie |
 
-- Los listados usan el scroll vertical del documento. No bloquearlo ni interceptar gestos.
-- Header: emblema (inicio) y las dos secciones; con un producto abierto, "Volver".
+- El scroll vertical es el del documento. No interceptar gestos.
+- Header: emblema (o Volver) y el cambio Ropa / Perfumes; en la portada aparece al bajar.
 - Las rutas viejas por categoría redirigen a `/indumentaria`.
 
 ## Detalle de producto
 
-- `openViewer({ product, source, variant })`.
-- La misma tarjeta completa del listado (con su franja de marca, nombre y precio) queda detrás, más abajo e inclinada; la foto sale adelante, más arriba y hacia el lado contrario. `Gallery` mantiene scroll horizontal nativo y `snap`.
-- Al abrir y cerrar, la tarjeta viaja desde `data-card` y la foto desde `data-source` (recorrido inverso al cerrar si se está en la primera foto). El panel solo muestra talles y descripción si existen.
+- `openViewer({ product, source, variant })`. La foto viaja desde `data-source` y vuelve al cerrar.
+- Galería con swipe nativo, miniaturas y acercamiento al tocar; precio, talles y tabla al lado o debajo.
 - Abrir agrega una entrada al historial: "Volver", el atrás del celular y Escape cierran.
 
 ## Animaciones y rendimiento
 
-- Solo `transform` y `opacity`, sin rebotes. Nada de JS durante los gestos.
-- Sin `blur`, `backdrop-filter`, WebGL ni `drop-shadow` en listados.
-- `.reveal` solo en la entrada; no hay animaciones continuas.
+- Solo `transform` y `opacity`, sin rebotes. Sin JS durante los gestos táctiles.
+- La inclinación (`Tilt`) es solo con mouse; la profundidad al hacer scroll usa `animation-timeline`.
+- Sin `blur`, `backdrop-filter`, WebGL ni `drop-shadow`.
 - Respetar `prefers-reduced-motion` (CSS y `useReducedMotion`).
 
 ## Responsive
 
-Base mobile. La portada se acuesta en horizontal o ≥1024 px; las grillas suman columnas en `md`/`lg`; `short` es celular acostado.
+Base mobile. El detalle pasa a dos columnas en `lg` y `short`; las grillas suman columnas en `md`/`lg`; `short` es celular acostado.
 
 ## Verificación antes de entregar
 
@@ -143,4 +142,4 @@ Base mobile. La portada se acuesta en horizontal o ≥1024 px; las grillas suman
 
 ## Recursos faltantes
 
-Fotos de reverso y puestas de todos los productos. Categorías sin imágenes: chombas, suéteres, pantalones mom, jogging baggy con frisa, shorts, gorras, pilusos, boinas, bandoleras. Sin datos: nombres, precios, talles, descripciones (y marcas, salvo el perfume 6).
+Fotos de reverso y puestas (solo `remera-1` las tiene). Categorías sin imágenes: chombas, suéteres, pantalones mom, jogging baggy con frisa, shorts, gorras, pilusos, boinas, bandoleras. Sin datos reales: nombres, precios, talles, medidas, descripciones (y marcas, salvo el perfume 6).

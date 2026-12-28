@@ -2,10 +2,11 @@
 
 import { AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ProductView } from "@/components/product/ProductView";
 import { ShellContext, type ViewerRequest } from "./context";
 import { Header } from "./Header";
+import { usePastHero } from "./usePastHero";
 import { StarVeil, type Veil } from "./StarVeil";
 
 /** Marco persistente: header, transición de entrada y detalle de producto. */
@@ -17,6 +18,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const [veil, setVeil] = useState<Veil | null>(null);
   // El detalle pertenece a la pantalla que lo abrió: al navegar, desaparece.
   const open = viewer?.path === pathname ? viewer : null;
+  // En la portada el header aparece recién al bajar.
+  const pastHero = usePastHero(pathname === "/");
+
+  // Al cambiar de pantalla con un producto abierto, se descarta.
+  useEffect(() => () => setViewer(null), [pathname]);
 
   const openViewer = useCallback(
     (request: ViewerRequest) => {
@@ -37,7 +43,7 @@ export function Shell({ children }: { children: ReactNode }) {
       const y = event.clientY || window.innerHeight / 2;
       // Radio interno de la estrella de 100px ≈ 20px.
       const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      setVeil({ href, x, y, scale: reach / 19, dark: href === "/perfumeria" });
+      setVeil({ href, x, y, scale: reach / 19 });
     },
     [reduced],
   );
@@ -53,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <ShellContext.Provider value={value}>
-        {pathname !== "/" && (
+        {(pathname !== "/" || pastHero) && (
           <Header pathname={pathname} onClose={open ? closeViewer : null} />
         )}
         <div inert={open !== null}>{children}</div>

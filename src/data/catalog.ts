@@ -3,9 +3,10 @@
  * Los componentes nunca escriben rutas a mano.
  *
  * `name` es un identificador neutro (categoría + número de archivo). Precio,
- * talles, marca y descripción quedan sin definir hasta que existan datos reales:
- * la interfaz oculta lo que falta.
+ * talles y medidas salen de `commerce.ts` (por ahora, datos de ejemplo).
  */
+import { OFFERS, SIZE_GUIDES, type SizeGuide } from "./commerce";
+
 /** Orden de la galería: frente, reverso, puesta y, si hiciera falta, detalle. */
 const VIEWS = ["front", "back", "worn", "detail"] as const;
 export type View = (typeof VIEWS)[number];
@@ -20,8 +21,10 @@ export type Product = {
   /** Todas las fotos reales, en orden. Siempre empieza por `image`. */
   photos: Photo[];
   brand?: string;
-  price?: string;
+  /** En pesos argentinos. */
+  price?: number;
   sizes?: string[];
+  sizeGuide?: SizeGuide;
   description?: string;
 };
 
@@ -40,16 +43,26 @@ const BASE = "/images";
 const CLOTHING = `${BASE}/Indumentaria`;
 
 /**
- * Fotos adicionales por producto. Se copia el archivo en la misma carpeta que
- * la foto principal y se declara acá; la galería lo suma sola. Ejemplo:
- *   "remera-1": { back: "remera-1-reverso.png", worn: "remera-1-puesta.jpg" },
+ * Fotos de cada producto cuando hay más de una (o cuando no siguen el nombre
+ * `id.png`). `folder` es una subcarpeta de la categoría. El orden de la galería
+ * es siempre frente, reverso, puesta y detalle.
  */
-const extraPhotos: Record<string, Partial<Record<Exclude<View, "front">, string>>> = {};
+type PhotoSet = { folder?: string } & Partial<Record<View, string>>;
 
-function photosFor(id: string, folder: string, image: string): Photo[] {
+const photoSets: Record<string, PhotoSet> = {
+  "remera-1": {
+    folder: "remera 1",
+    front: "remera-1-frente.png",
+    back: "remera-1-detras.png",
+    worn: "remera-1-modelo.png",
+  },
+};
+
+function photosFor(id: string, categoryFolder: string): Photo[] {
+  const set = photoSets[id] ?? {};
+  const folder = set.folder ? `${categoryFolder}/${set.folder}` : categoryFolder;
   return VIEWS.flatMap<Photo>((view) => {
-    if (view === "front") return [{ view, src: image }];
-    const file = extraPhotos[id]?.[view];
+    const file = set[view] ?? (view === "front" ? `${id}.png` : undefined);
     return file ? [{ view, src: `${folder}/${file}` }] : [];
   });
 }
@@ -67,14 +80,15 @@ function series(
     label,
     products: Array.from({ length: count }, (_, i) => {
       const productId = `${file}-${i + 1}`;
-      const dir = `${CLOTHING}/${folder}`;
-      const image = `${dir}/${productId}.png`;
+      const photos = photosFor(productId, `${CLOTHING}/${folder}`);
       return {
         id: productId,
         name: `${singular} ${String(i + 1).padStart(2, "0")}`,
         category: label,
-        image,
-        photos: photosFor(productId, dir, image),
+        image: photos[0].src,
+        photos,
+        ...OFFERS[productId],
+        sizeGuide: SIZE_GUIDES[id],
       };
     }),
   };
@@ -138,13 +152,13 @@ const perfume = (
   scale = 1,
   extra: Partial<Product> = {},
 ): Perfume => {
-  const image = `${BASE}/Perfumes/perfume-${n}.png`;
+  const photos = photosFor(`perfume-${n}`, `${BASE}/Perfumes`);
   return {
   id: `perfume-${n}`,
   name: `Perfume ${String(n).padStart(2, "0")}`,
   category: "Perfumería",
-  image,
-  photos: photosFor(`perfume-${n}`, `${BASE}/Perfumes`, image),
+  image: photos[0].src,
+  photos,
   contentBox,
   scale,
   ...extra,

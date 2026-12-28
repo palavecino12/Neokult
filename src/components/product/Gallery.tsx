@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import type { Ref } from "react";
-import type { Photo, Product } from "@/data/catalog";
+import { useRef, useState, type PointerEvent, type Ref, type RefObject } from "react";
+import { OrbitRing } from "@/components/ui/Orbit";
+import type { Product, View } from "@/data/catalog";
 
-const VIEW_LABEL: Record<Photo["view"], string> = {
-  front: "",
-  back: ", reverso",
-  worn: ", puesta",
-  detail: ", detalle",
+const VIEW_LABEL: Record<View, string> = {
+  front: "Frente",
+  back: "Detrás",
+  worn: "Puesta",
+  detail: "Detalle",
 };
 
 type Props = {
@@ -17,64 +18,124 @@ type Props = {
   placeholder?: string;
   /** La primera foto está "volando": se oculta hasta que aterriza. */
   flying: boolean;
-  /** Inclinación leve de cada foto (grados). */
-  tilt?: number;
-  trackRef: Ref<HTMLDivElement>;
-  firstRef: Ref<HTMLDivElement>;
+  trackRef: RefObject<HTMLDivElement | null>;
+  firstRef: Ref<HTMLSpanElement>;
 };
 
 /**
- * Galería horizontal con scroll nativo (sin JS durante el gesto). Con más de
- * una foto, la siguiente asoma a la derecha; con una sola, ocupa todo.
+ * Foto principal con swipe nativo, miniaturas y acercamiento al tocar. El giro
+ * entre fotos es CSS ligado al scroll (`.gallery-turn`), sin JS.
  */
-export function Gallery({ product, placeholder, flying, tilt = 0, trackRef, firstRef }: Props) {
+export function Gallery({ product, placeholder, flying, trackRef, firstRef }: Props) {
+  const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const press = useRef({ x: 0, y: 0, dragged: false });
   const several = product.photos.length > 1;
 
+  const goTo = (i: number) => {
+    setZoom(false);
+    trackRef.current?.scrollTo({ left: i * trackRef.current.clientWidth, behavior: "smooth" });
+  };
+
+  const onScroll = () => {
+    const el = trackRef.current!;
+    const next = Math.round(el.scrollLeft / el.clientWidth);
+    if (next !== index) {
+      setIndex(next);
+      setZoom(false);
+    }
+  };
+
+  /** El punto bajo el dedo o el cursor es el centro del acercamiento. */
+  const aim = (event: PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--zx", `${((event.clientX - box.left) / box.width) * 100}%`);
+    event.currentTarget.style.setProperty("--zy", `${((event.clientY - box.top) / box.height) * 100}%`);
+  };
+
   return (
-    <div
-      ref={trackRef}
-      role="group"
-      aria-label={`Fotos de ${product.name}`}
-      tabIndex={several ? 0 : -1}
-      className={`flex h-full gap-2 overscroll-x-contain p-2 [scrollbar-width:none] ${several ? "snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-px-2" : "overflow-hidden"}`}
-    >
-      {product.photos.map((photo, i) => {
-        const worn = photo.view === "worn";
-        const last = i === product.photos.length - 1;
-        return (
-          <div
-            key={photo.src}
-            className={`gallery-slide relative flex h-full shrink-0 snap-always items-center justify-center overflow-hidden ${several ? "w-[86%]" : "w-full"} ${last && i > 0 ? "snap-end" : "snap-start"}`}
-          >
-            <div
-              ref={i === 0 ? firstRef : undefined}
-              className={worn ? "absolute inset-0" : "gallery-box relative aspect-square"}
-              style={i === 0 && flying ? { visibility: "hidden" } : undefined}
-            >
-              <div
-                className="absolute inset-0"
-                style={{ rotate: `${tilt}deg`, scale: worn ? "1.06" : undefined }}
+    <div className="flex h-full flex-col">
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        role="group"
+        aria-label={`Fotos de ${product.name}`}
+        className={`flex min-h-0 flex-1 overscroll-x-contain [scrollbar-width:none] ${zoom ? "overflow-hidden" : "snap-x snap-mandatory overflow-x-auto overflow-y-hidden"}`}
+      >
+        {product.photos.map((photo, i) => {
+          const zoomed = zoom && i === index;
+          return (
+            <div key={photo.src} className="relative h-full w-full shrink-0 snap-center snap-always overflow-clip">
+              <button
+                type="button"
+                aria-pressed={zoomed}
+                aria-label={zoomed ? "Alejar foto" : `Acercar foto: ${VIEW_LABEL[photo.view]}`}
+                onPointerDown={(e) => (press.current = { x: e.clientX, y: e.clientY, dragged: false })}
+                onPointerMove={(e) => {
+                  if (!zoomed) return;
+                  if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) press.current.dragged = true;
+                  aim(e);
+                }}
+                onClick={(e) => {
+                  if (zoomed && press.current.dragged && e.detail) return;
+                  if (e.detail) aim(e);
+                  setZoom(!zoomed);
+                }}
+                className={`gallery-turn spotlight [container-type:size] absolute inset-0 ${zoomed ? "cursor-zoom-out touch-none" : "cursor-zoom-in"}`}
               >
-                <Image
-                  src={photo.src}
-                  alt={`${product.name}${VIEW_LABEL[photo.view]}`}
-                  fill
-                  loading={i < 2 ? "eager" : "lazy"}
-                  sizes="(min-width: 1024px) 60vw, 100vw"
-                  draggable={false}
-                  className={worn ? "object-cover" : "object-contain"}
-                  style={
-                    i === 0 && placeholder
-                      ? { background: `url("${placeholder}") center / contain no-repeat` }
-                      : undefined
+                <span
+                  ref={i === 0 ? firstRef : undefined}
+                  className={
+                    photo.view === "worn"
+                      ? "absolute inset-0 block"
+                      : "absolute left-1/2 top-1/2 block aspect-square w-[min(100cqw,100cqh)] -translate-x-1/2 -translate-y-1/2"
                   }
-                  onLoad={(e) => (e.currentTarget.style.background = "none")}
-                />
-              </div>
+                  style={i === 0 && flying ? { visibility: "hidden" } : undefined}
+                >
+                  <span className="zoomable absolute inset-0 block" data-zoom={zoomed}>
+                    <Image
+                      src={photo.src}
+                      alt={`${product.name}, ${VIEW_LABEL[photo.view].toLowerCase()}`}
+                      fill
+                      loading={i < 2 ? "eager" : "lazy"}
+                      sizes={zoomed ? "200vw" : "(min-width: 1024px) 55vw, 100vw"}
+                      draggable={false}
+                      className={`object-contain ${photo.view === "worn" ? "object-bottom" : ""}`}
+                      style={
+                        i === 0 && placeholder
+                          ? { background: `url("${placeholder}") center / contain no-repeat` }
+                          : undefined
+                      }
+                      onLoad={(e) => (e.currentTarget.style.background = "none")}
+                    />
+                  </span>
+                </span>
+              </button>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+
+      {several && (
+        <ul aria-label="Vistas" className="flex justify-center gap-4 pt-2 short:pt-1">
+          {product.photos.map((photo, i) => (
+            <li key={photo.src}>
+              <button
+                type="button"
+                onClick={() => goTo(i)}
+                aria-current={i === index}
+                className={`press flex w-18 cursor-pointer flex-col items-center gap-0.5 transition-opacity ${i === index ? "" : "opacity-70 hover:opacity-100"}`}
+              >
+                <span className="spotlight spotlight--strong relative block size-14 short:size-11">
+                  <Image src={photo.src} alt="" fill sizes="56px" className="object-contain p-1" />
+                  {i === index && <OrbitRing className="-rotate-12" />}
+                </span>
+                <span className="font-display text-sm font-bold uppercase">{VIEW_LABEL[photo.view]}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

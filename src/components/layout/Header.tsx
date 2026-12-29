@@ -44,7 +44,7 @@ export function Header({ pathname, onClose }: Props) {
       <div className="relative flex h-[calc(4.5rem+env(safe-area-inset-top))] items-center justify-between px-3 pb-1 pt-[env(safe-area-inset-top)] md:px-12">
         {onClose ? (
           <button type="button" onClick={onClose} className="door door--frame press relative flex h-10 -rotate-[2deg] cursor-pointer items-center gap-1.5 px-2.5 font-display text-lg font-bold uppercase text-black">
-            <DoorFrame outlined={false} />
+            <DoorFrame />
             <span className="relative z-10 flex items-center gap-1.5">
               <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
                 <path d="M20 12H5M11 6l-6 6 6 6" />

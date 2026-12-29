@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { useState } from "react";
+import { DoorFrame } from "@/components/brand/DoorFrame";
 import { EASE } from "@/components/motion";
 import type { Product } from "@/data/catalog";
 
@@ -13,19 +14,22 @@ export function SizePicker({ product }: { product: Product }) {
 
   return (
     <>
-      <div role="group" aria-label="Talles" className="mt-5 flex flex-wrap justify-center gap-1.5 lg:justify-start">
+      <div role="group" aria-label="Talles" className="mt-5 flex flex-wrap justify-center gap-0.5 lg:justify-start">
         {sizes.map((value) => (
           <button
             key={value}
             type="button"
             aria-pressed={size === value}
             onClick={() => setSize(value)}
-            className={`btn press relative isolate h-11 w-14 cursor-pointer font-display text-xl font-black ${size === value ? "text-(--paper)" : ""}`}
+            className={`frame-btn press w-16 px-0 text-xl ${size === value ? "text-(--paper)" : ""}`}
           >
+            <DoorFrame outlined />
             {size === value && (
-              <motion.span layoutId="size-fill" aria-hidden className="btn btn--solid absolute -inset-0.5 -z-10" transition={{ duration: 0.35, ease: EASE }} />
+              <motion.span layoutId="size-fill" aria-hidden className="frame-fill" transition={{ duration: 0.35, ease: EASE }}>
+                <DoorFrame />
+              </motion.span>
             )}
-            {value}
+            <span>{value}</span>
           </button>
         ))}
       </div>

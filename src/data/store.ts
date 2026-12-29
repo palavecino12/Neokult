@@ -3,7 +3,10 @@ export const STORE = {
   address: "Lavalle 338",
   city: "San Martín, Mendoza",
   days: "Lunes a sábado",
-  hours: ["9–13", "17–21"],
+  hours: [
+    { label: "Mañana", range: "9–13" },
+    { label: "Tarde", range: "17–21" },
+  ],
 };
 
 const query = encodeURIComponent(`${STORE.address}, ${STORE.city}, Argentina`);

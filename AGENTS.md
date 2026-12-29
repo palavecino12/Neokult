@@ -58,10 +58,10 @@ src/data/                 catalog.ts (productos y fotos), commerce.ts (precios, 
 src/fonts/neokult.woff2   tipografía de marca (generada)
 scripts/                  build-brand-font.py y neokult-glyphs.json
 src/components/
-  brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, paths.ts
+  brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, DoorFrame, Arch, paths.ts
   layout/                 Shell, Header, StarVeil, sections.ts, context.ts
   screens/                Home, Clothing, Perfumery, SectionShell
-  product/                ProductObject, ProductView, Gallery, SizePicker
+  product/                ProductObject, ProductView, Stage, Gallery, SizePicker
   store/                  ClothingIntro, StoreInfo
   ui/                     Tilt (inclinación con mouse)
   motion.ts               curva de animación compartida
@@ -97,14 +97,17 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 ### Agregar una prenda o perfume
 
 - Prenda: copiar el PNG, subir el `count` en `series(...)` y cargar precio y talles en `commerce.ts`. Las categorías `soon(...)` no se muestran.
-- Perfume: copiar el PNG y agregar `perfume(n, contentBox, scale)`; `contentBox` es el área no transparente `[x0, y0, x1, y1]`.
+- Perfume: copiar el PNG y agregar `perfume(n, tint, contentBox, scale)`; `tint` es el color dominante del frasco y `contentBox` el área no transparente `[x0, y0, x1, y1]`.
 
 ## Identidad visual
 
 - Portada y perfumes sobre negro; **indumentaria sobre gris claro** (`.theme-light`), para diferenciarlas. El header siempre negro.
 - Nombre: texto con la tipografía propia, nunca imagen.
-- **Botones** (`.btn`, `.btn--solid`): los de la portada, lleno o contorno con radio 5px. Usan `--ink`/`--paper`; lo elegido va lleno.
-- **Tarjetas** (`.card`): Indumentaria, placa gris que al abrirse se vuelve blanca; Perfumes, nicho en arco grafito que se vuelve negro. Siempre con sombra de piso (`.floor`). Los colores se repiten en `SURFACE` de `ProductView`.
+- **Botones** (`.frame-btn` + `<DoorFrame />`): todos usan el marco de lados curvos del header. Lleno = principal o elegido; `outlined` = disponible. Toman `--ink`/`--paper`.
+- **Arco** (`<Arch />`): el trazo del header, reutilizado como divisor en las tarjetas y el detalle, y como borde superior del local.
+- **Indumentaria**: placa gris de lados curvos; nombre chico y precio grande bajo el arco, alineados a la izquierda. El detalle (`Stage`) es un estudio claro: estrella gigante, categoría apenas marcada, loma con el trazo del header y la prenda flotando sobre su sombra.
+- **Perfumes**: voz propia: tipografía fina (Jost), nichos en arco iluminados con el color de cada frasco (`tint` en `catalog.ts`) y reflejo.
+- **Local**: siempre negro. Los colores de tarjeta se repiten en `SURFACE` de `ProductView`.
 - La estrella señala el modelo activo y es la transición desde la portada.
 
 ## Navegación
@@ -130,7 +133,7 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 
 - Solo `transform` y `opacity`, sin rebotes. Sin JS durante los gestos táctiles.
 - La inclinación (`Tilt`) es solo con mouse; la profundidad al hacer scroll usa `animation-timeline`.
-- Sin `blur`, `backdrop-filter`, WebGL ni `drop-shadow`.
+- Sin `blur`, `backdrop-filter`, WebGL ni `drop-shadow`. Las máscaras CSS, solo en gradientes simples (reflejo y arcos).
 - Respetar `prefers-reduced-motion` (CSS y `useReducedMotion`).
 
 ## Responsive

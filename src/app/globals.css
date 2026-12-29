@@ -33,14 +33,28 @@ a {
    Toman el color del tema, así funcionan sobre negro y sobre gris claro. */
 :root { --paper: #000; --ink: #fff; --header-h: 5.5rem; }
 .theme-light { --paper: #e3e3e3; --ink: #000; color: var(--ink); }
-.theme-light.detail { --paper: #cfcfcf; }
-.btn {
-  border: 2px solid var(--ink);
-  border-radius: 5px;
-}
-.btn--solid {
-  background: var(--ink);
-  color: var(--paper);
+.theme-light.detail { --paper: #e2e2e2; }
+/* Botón de marca: marco curvo (`DoorFrame`) detrás del texto. Lo elegido va
+   lleno (texto `--paper`); el resto, contorno. */
+@layer components {
+  .frame-btn {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .frame-btn > span { position: relative; z-index: 1; }
+  /* El relleno que se desliza entre opciones queda detrás del texto. */
+  .frame-btn > .frame-fill { position: absolute; inset: 0; z-index: 0; }
 }
 
 /* ---------- Portada ----------
@@ -169,21 +183,167 @@ a {
   clip-path: var(--card-clip);
 }
 .card--clothing > * { position: relative; z-index: 1; }
+/* Nicho de perfume: arco grafito con un segundo arco interior, como un eco. */
 .card--perfume {
-  background: #171717;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  position: relative;
+  overflow: hidden;
+  background: #101010;
   border-radius: 50cqw 50cqw 10px 10px;
+}
+.card--perfume::after {
+  position: absolute;
+  inset: 6px;
+  content: "";
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 50cqw 50cqw 6px 6px;
+  pointer-events: none;
+}
+/* Cada frasco ilumina su nicho con el color de su contenido (`--tint`). */
+.niche-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 58%, color-mix(in srgb, var(--tint) 46%, transparent), transparent 100%),
+    radial-gradient(ellipse 48% 55% at 50% 0%, rgb(255 255 255 / 0.11), transparent 100%);
+  pointer-events: none;
+}
+/* Reflejo del frasco sobre la base: la misma imagen, invertida y desvanecida. */
+.reflection {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  transform: scaleY(-1);
+  transform-origin: 50% var(--base);
+  -webkit-mask-image: linear-gradient(transparent calc(var(--base) - 13%), #000 var(--base));
+  mask-image: linear-gradient(transparent calc(var(--base) - 13%), #000 var(--base));
 }
 .card--clothing .floor { background: radial-gradient(closest-side, rgb(0 0 0 / 0.38), transparent); }
 .product:active .card { transform: scale(0.975); }
 @media (hover: hover) {
   .product:hover .card { box-shadow: 0 1.25rem 2rem -1.25rem rgb(0 0 0 / 0.45); }
 }
+
+/* ---------- Ambiente del detalle ----------
+   Indumentaria: formas grandes y planas, mucho aire y la prenda flotando sobre
+   su sombra. Las formas son de la marca: la estrella del logo, la categoría
+   gigante (como en la portada de modelos) y el arco del header. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.stage-light { position: absolute; inset: 0; }
+.stage-star {
+  position: absolute;
+  top: -6cqh;
+  right: -34cqw;
+  width: min(108cqw, 90cqh);
+  height: auto;
+  aspect-ratio: 1;
+  color: #d3d3d3;
+}
+.stage-word {
+  position: absolute;
+  inset: 6cqh 0 auto;
+  font-family: var(--font-condensed);
+  font-size: min(calc(200cqw / var(--letters)), 30cqh);
+  font-weight: 900;
+  line-height: 0.9;
+  scale: 1 1.2;
+  transform-origin: 50% 0;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #000;
+  opacity: 0.06;
+}
+.stage-hill {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 46cqh;
+}
+/* En dos columnas, el ambiente se desvanece antes de llegar al texto. */
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 560px) {
+  .stage {
+    -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+    mask-image: linear-gradient(90deg, #000 70%, transparent);
+  }
+}
+.stage--perfume .stage-light {
+  background:
+    radial-gradient(ellipse 62% 40% at 50% 52%, color-mix(in srgb, var(--tint) 42%, transparent), transparent 100%),
+    radial-gradient(ellipse 40% 60% at 50% 0%, rgb(255 255 255 / 0.13), transparent 100%);
+}
+.stage-arch {
+  position: absolute;
+  bottom: 6cqh;
+  left: 50%;
+  width: min(86cqw, 62cqh);
+  height: 88cqh;
+  translate: -50%;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.stage-arch + .stage-arch { width: min(98cqw, 72cqh); height: 93cqh; opacity: 0.5; }
+
+/* ---------- Perfumes ---------- */
+.perfume-page {
+  background:
+    radial-gradient(ellipse 90% 30rem at 50% 8rem, rgb(255 255 255 / 0.09), transparent 100%),
+    #000;
+}
+.perfume-name {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Local ----------
+   Siempre negro, con el arco del header como borde superior. */
+.store {
+  --paper: #000;
+  --ink: #fff;
+  position: relative;
+  background: #000;
+  color: #fff;
+}
+.store-edge {
+  position: absolute;
+  inset: auto 0 100% 0;
+  height: 2.75rem;
+  margin-bottom: -1px;
+}
+.store-address {
+  font-family: var(--font-condensed);
+  font-size: clamp(5rem, 31vw, 11rem);
+  font-weight: 900;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+@media (min-width: 768px) {
+  .store-address { font-size: clamp(5rem, 13vw, 9rem); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .store-address { font-size: clamp(3.5rem, 13vw, 6rem); }
+}
+.store-map {
+  position: relative;
+  clip-path: polygon(0 0, 100% 0, 98.2% 25%, 97.4% 50%, 98.2% 75%, 100% 100%, 0 100%, 1.8% 75%, 2.6% 50%, 1.8% 25%);
+  background: #141414;
+}
+
 .thumbs {
   animation: fade-in 0.3s ease 0.3s backwards;
   transition: opacity 0.1s, visibility 0.1s;
 }
-.floor--detail { bottom: 3%; height: 6%; }
+/* Sombra separada de la prenda: da la sensación de que flota. */
+.floor--detail { inset: auto 18% 0; height: 5%; }
 
 /* ---------- Portada de Indumentaria ---------- */
 .intro {
@@ -265,8 +425,7 @@ main[data-page="clothing"] > .intro {
   .models-track { min-height: 9rem; }
 }
 
-.map-frame { filter: grayscale(1); }
-main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.9); }
+.map-frame { filter: grayscale(1) invert(0.9) contrast(0.9); }
 
 /* ---------- Animaciones ----------
    Solo transform y opacity. `backwards` para no dejar transforms al terminar. */
@@ -278,6 +437,8 @@ main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.
   from { opacity: 0; transform: perspective(900px) translateY(2rem) rotateX(24deg) scale(0.9); }
 }
 @keyframes intro-out { to { opacity: 0.15; transform: scale(0.94); } }
+@keyframes light-up { from { opacity: 0.15; } }
+@keyframes star-in { from { opacity: 0; rotate: -45deg; scale: 0.6; } }
 @keyframes turn {
   0% { opacity: 0.2; transform: perspective(900px) rotateY(38deg) scale(0.85); }
   50% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
@@ -290,6 +451,8 @@ main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.
 .door, .title-in { animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .header-in { animation: fade-in 0.3s ease backwards; }
 .object-in { animation: object-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.stage { animation: fade-in 0.5s ease 0.25s backwards; transition: opacity 0.15s; }
+.stage-star { animation: star-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards; }
 
 /* Donde hay animaciones ligadas al scroll: la profundidad acompaña al dedo. */
 @supports (animation-timeline: view()) {
@@ -299,12 +462,14 @@ main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.
     animation-range: entry 0% entry 75%;
   }
   .gallery-turn { animation: turn linear both; animation-timeline: view(inline); }
+  /* Las luces de cada nicho se encienden al entrar en pantalla. */
+  .niche-light { animation: light-up linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; }
   /* La portada de Indumentaria se aleja mientras entra el catálogo. */
   .intro { animation: intro-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn, .intro, .thumbs { animation: none; }
+  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn, .intro, .thumbs, .niche-light, .stage, .stage-star { animation: none; }
   .press, .card, .floor, .lift, .tilt-body, .zoomable, .models-figure { transition: none; }
   .tilt-body { transform: none; }
 }

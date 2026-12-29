@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
+import { DoorFrame } from "@/components/brand/DoorFrame";
 import { useShell } from "@/components/layout/context";
 import { EASE } from "@/components/motion";
 import { ProductObject } from "@/components/product/ProductObject";
@@ -31,7 +32,7 @@ export function Clothing() {
     <SectionShell title="Indumentaria" light snapIntro intro={<ClothingIntro catalogId={CATALOG_ID} />}>
       <div ref={top} className="scroll-mt-[calc(var(--header-h)+env(safe-area-inset-top))]" />
       <div className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top))] z-10 bg-(--paper)">
-        <div role="group" aria-label="Filtrar por categoría" className="flex gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-2 [scrollbar-width:none] md:px-12">
+        <div role="group" aria-label="Filtrar por categoría" className="flex gap-0.5 overflow-x-auto overscroll-x-contain px-3 py-2 [scrollbar-width:none] md:px-12">
           {FILTERS.map((f) => {
             const active = f.id === filter;
             return (
@@ -40,12 +41,15 @@ export function Clothing() {
                 type="button"
                 aria-pressed={active}
                 onClick={(e) => choose(f.id, e.currentTarget)}
-                className={`btn press relative isolate flex h-10 shrink-0 cursor-pointer items-center px-3 font-display text-base font-black uppercase ${active ? "text-(--paper)" : ""}`}
+                className={`frame-btn press text-base ${active ? "text-(--paper)" : ""}`}
               >
+                <DoorFrame outlined />
                 {active && (
-                  <motion.span layoutId="filter-fill" aria-hidden className="btn btn--solid absolute -inset-0.5 -z-10" transition={{ duration: 0.4, ease: EASE }} />
+                  <motion.span layoutId="filter-fill" aria-hidden className="frame-fill" transition={{ duration: 0.4, ease: EASE }}>
+                    <DoorFrame />
+                  </motion.span>
                 )}
-                {f.label}
+                <span>{f.label}</span>
               </button>
             );
           })}

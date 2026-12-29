@@ -2,13 +2,17 @@
 
 import { animate, motion, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Arch } from "@/components/brand/Arch";
+import { DoorFrame } from "@/components/brand/DoorFrame";
 import type { ViewerRequest } from "@/components/layout/context";
 import { EASE } from "@/components/motion";
 import { Tilt } from "@/components/ui/Tilt";
 import { IS_EXAMPLE_DATA } from "@/data/commerce";
 import { formatPrice } from "@/data/format";
+import { MAPS_URL } from "@/data/store";
 import { Gallery } from "./Gallery";
 import { SizePicker } from "./SizePicker";
+import { Stage } from "./Stage";
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -30,8 +34,8 @@ type Props = { request: ViewerRequest; onClose: () => void; onClosed: () => void
 
 /** Color de partida (la tarjeta) y de llegada (el detalle). */
 const SURFACE = {
-  clothing: { card: "#cfcfcf", page: "#cfcfcf" },
-  perfume: { card: "#171717", page: "#000000" },
+  clothing: { card: "#cfcfcf", page: "#e2e2e2" },
+  perfume: { card: "#101010", page: "#000000" },
 };
 const FULL = "inset(0px 0px 0px 0px round 0px 0px 0px 0px)";
 
@@ -173,10 +177,11 @@ export function ProductView({ request, onClose, onClosed }: Props) {
 
       <div className="relative short:grid short:h-full short:grid-cols-2 lg:grid lg:h-full lg:grid-cols-[1.3fr_1fr]">
         <motion.div
-          className="h-[min(64svh,125vw)] min-h-72 short:h-full short:min-h-0 short:pb-2 lg:h-full lg:min-h-0 lg:pb-6"
+          className="relative h-[min(64svh,125vw)] min-h-72 short:h-full short:min-h-0 short:pb-2 lg:h-full lg:min-h-0 lg:pb-6"
           animate={{ opacity: closing && !flight ? 0 : 1 }}
         >
-          <Tilt as="div" max={6} className="h-full">
+          <Stage product={product} variant={variant} closing={closing} />
+          <Tilt as="div" max={6} className="relative h-full">
             <Gallery
               product={product}
               placeholder={placeholder}
@@ -195,14 +200,29 @@ export function ProductView({ request, onClose, onClosed }: Props) {
           className="px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 text-center short:min-h-0 short:overflow-y-auto lg:overflow-y-auto lg:pr-12 lg:pt-10 lg:text-left"
         >
           <div className="mx-auto max-w-md">
-            {product.brand && <p className="text-sm opacity-60">{product.brand}</p>}
-            <h2 className="text-balance font-display text-[clamp(2.25rem,10vw,4rem)] font-black uppercase leading-[0.9] short:text-3xl lg:text-[clamp(2.25rem,3.4vw,3.5rem)]">{product.name}</h2>
-            {product.price && <p className="mt-2 text-2xl">{formatPrice(product.price)}</p>}
-            {product.description && <p className="mt-2 text-sm opacity-70">{product.description}</p>}
+            {light ? (
+              <>
+                {product.brand && <p className="text-sm opacity-60">{product.brand}</p>}
+                <h2 className="text-balance font-display text-[clamp(2.25rem,10vw,4rem)] font-black uppercase leading-[0.9] short:text-3xl lg:text-[clamp(2.25rem,3.4vw,3.5rem)]">{product.name}</h2>
+                {product.price && <p className="mt-2 font-display text-4xl font-bold tabular-nums short:text-2xl">{formatPrice(product.price)}</p>}
+                <Arch className="mt-3 h-3 text-white" />
+              </>
+            ) : (
+              <>
+                {product.brand && <p className="mb-1 text-base text-white/60">{product.brand}</p>}
+                <h2 className="perfume-name text-balance text-[clamp(2.25rem,11vw,3.75rem)] leading-none short:text-3xl lg:text-[clamp(2.25rem,3.4vw,3.5rem)]">{product.name}</h2>
+                {product.price && <p className="mt-2 text-2xl">{formatPrice(product.price)}</p>}
+              </>
+            )}
+            {product.description && <p className="mt-3 text-base font-light text-current/70">{product.description}</p>}
             <SizePicker product={product} />
             {IS_EXAMPLE_DATA && product.price && (
               <p className="mt-3 text-xs opacity-60">Precio, talles y medidas de ejemplo: no son datos reales.</p>
             )}
+            <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="frame-btn press mx-auto mt-6 w-fit px-7 text-lg lg:mx-0">
+              <DoorFrame outlined />
+              <span>Cómo llegar al local</span>
+            </a>
           </div>
         </motion.div>
       </div>

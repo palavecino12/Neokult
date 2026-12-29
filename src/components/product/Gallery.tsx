@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type PointerEvent, type Ref, type RefObject } from "react";
+import { DoorFrame } from "@/components/brand/DoorFrame";
 import type { Product, View } from "@/data/catalog";
 
 const VIEW_LABEL: Record<View, string> = {
@@ -82,7 +83,7 @@ export function Gallery({ product, placeholder, flying, closing, trackRef, first
                   if (e.detail) aim(e);
                   setZoom(!zoomed);
                 }}
-                className={`gallery-turn spotlight [container-type:size] absolute inset-0 ${zoomed ? "cursor-zoom-out touch-none" : "cursor-zoom-in"}`}
+                className={`gallery-turn [container-type:size] absolute inset-0 ${zoomed ? "cursor-zoom-out touch-none" : "cursor-zoom-in"}`}
               >
                 <span
                   ref={i === 0 ? firstRef : undefined}
@@ -128,8 +129,9 @@ export function Gallery({ product, placeholder, flying, closing, trackRef, first
                 aria-current={i === index}
                 className={`press flex w-18 cursor-pointer flex-col items-center gap-0.5 transition-opacity ${i === index ? "" : "opacity-70 hover:opacity-100"}`}
               >
-                <span className={`spotlight spotlight--strong relative block size-14 rounded-[5px] border-2 short:size-11 ${i === index ? "border-(--ink)" : "border-transparent"}`}>
-                  <Image src={photo.src} alt="" fill sizes="56px" className="object-contain p-1" />
+                <span className="spotlight spotlight--strong relative block h-14 w-16 short:h-11 short:w-14">
+                  {i === index && <DoorFrame outlined />}
+                  <Image src={photo.src} alt="" fill sizes="64px" className="object-contain p-2" />
                 </span>
                 <span className="font-display text-sm font-bold uppercase">{VIEW_LABEL[photo.view]}</span>
               </button>

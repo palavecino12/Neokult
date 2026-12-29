@@ -29,9 +29,9 @@ export function Perfumery() {
   return (
     <SectionShell title="Perfumes">
       {/* Nichos en arco, desfasados: ritmo de vitrina. */}
-      <ul className="grid grid-cols-2 gap-x-2.5 gap-y-2.5 px-2.5 pb-16 pt-3 md:grid-cols-4 md:gap-5 md:px-10">
+      <ul className="grid grid-cols-2 gap-3 px-3 pb-24 pt-2 md:grid-cols-4 md:gap-5 md:px-10">
         {perfumes.map((perfume, i) => (
-          <li key={perfume.id} className="even:translate-y-8">
+          <li key={perfume.id} className="even:translate-y-10">
             <div className="object-in">
               <ProductObject
                 product={perfume}

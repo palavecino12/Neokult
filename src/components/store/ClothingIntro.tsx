@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState } from "react";
+import { DoorFrame } from "@/components/brand/DoorFrame";
 import { Star } from "@/components/brand/Star";
 import { MODELS } from "@/data/store";
 
@@ -83,12 +84,15 @@ export function ClothingIntro({ catalogId }: { catalogId: string }) {
         <button
           type="button"
           onClick={() => document.getElementById(catalogId)?.scrollIntoView({ behavior })}
-          className="press flex cursor-pointer flex-col items-center gap-0.5 font-display text-sm font-bold uppercase tracking-wide"
+          className="frame-btn press px-6 text-lg text-(--paper)"
         >
-          Ver la colección
-          <svg aria-hidden viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-[1.25]">
-            <path d="m5 9 7 7 7-7" />
-          </svg>
+          <DoorFrame />
+          <span className="flex items-center gap-1.5">
+            Ver la colección
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
+              <path d="m5 9 7 7 7-7" />
+            </svg>
+          </span>
         </button>
       </div>
     </section>

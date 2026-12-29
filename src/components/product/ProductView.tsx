@@ -30,7 +30,7 @@ type Props = { request: ViewerRequest; onClose: () => void; onClosed: () => void
 
 /** Color de partida (la tarjeta) y de llegada (el detalle). */
 const SURFACE = {
-  clothing: { card: "#cfcfcf", page: "#f3f3f3" },
+  clothing: { card: "#cfcfcf", page: "#cfcfcf" },
   perfume: { card: "#171717", page: "#000000" },
 };
 const FULL = "inset(0px 0px 0px 0px round 0px 0px 0px 0px)";

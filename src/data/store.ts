@@ -10,7 +10,7 @@ const query = encodeURIComponent(`${STORE.address}, ${STORE.city}, Argentina`);
 export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${query}`;
 export const MAPS_EMBED_URL = `https://www.google.com/maps?q=${query}&output=embed`;
 
-export const MODELS = [2, 4, 1, 3].map((id) => ({
+export const MODELS = [2, 3, 1, 4].map((id) => ({
   id,
   src: `/images/Indumentaria/modelos/modelo-${id}.png`,
 }));

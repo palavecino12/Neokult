@@ -28,7 +28,7 @@ export function Clothing() {
   };
 
   return (
-    <SectionShell title="Indumentaria" light intro={<ClothingIntro catalogId={CATALOG_ID} />}>
+    <SectionShell title="Indumentaria" light snapIntro intro={<ClothingIntro catalogId={CATALOG_ID} />}>
       <div ref={top} className="scroll-mt-[calc(var(--header-h)+env(safe-area-inset-top))]" />
       <div className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top))] z-10 bg-(--paper)">
         <div role="group" aria-label="Filtrar por categoría" className="flex gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-2 [scrollbar-width:none] md:px-12">

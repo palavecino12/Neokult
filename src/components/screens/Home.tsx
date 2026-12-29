@@ -49,7 +49,8 @@ export function Home() {
           })}
         </nav>
 
-        <a href="#local" className="home-cue" aria-label="Ver dirección y horarios">
+        <a href="#local" className="home-cue font-display text-sm font-bold uppercase tracking-wide" aria-label="Dónde encontrarnos">
+          <span>¿Dónde encontrarnos?</span>
           <svg aria-hidden viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-[1.25]">
             <path d="m5 9 7 7 7-7" />
           </svg>

@@ -83,11 +83,11 @@ export function ClothingIntro({ catalogId }: { catalogId: string }) {
         <button
           type="button"
           onClick={() => document.getElementById(catalogId)?.scrollIntoView({ behavior })}
-          className="btn btn--solid press flex h-12 cursor-pointer items-center gap-2 px-5 font-display text-xl font-black uppercase"
+          className="press flex cursor-pointer flex-col items-center gap-0.5 font-display text-sm font-bold uppercase tracking-wide"
         >
           Ver la colección
-          <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
-            <path d="M12 4v15M6 13l6 6 6-6" />
+          <svg aria-hidden viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-[1.25]">
+            <path d="m5 9 7 7 7-7" />
           </svg>
         </button>
       </div>

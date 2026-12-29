@@ -14,8 +14,8 @@ export type ViewerRequest = {
 
 type Shell = {
   openViewer: (request: ViewerRequest) => void;
-  /** Entra a una sección desde la portada con el estallido de la estrella. */
-  enterSection: (href: string, event: React.MouseEvent) => void;
+  /** Cambia de sección con el estallido de la estrella. */
+  enterSection: (href: string, event: React.MouseEvent, replace?: boolean) => void;
 };
 
 export const ShellContext = createContext<Shell | null>(null);

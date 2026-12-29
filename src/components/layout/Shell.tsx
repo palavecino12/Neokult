@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { ProductView } from "@/components/product/ProductView";
 import { ShellContext, type ViewerRequest } from "./context";
 import { Header } from "./Header";
-import { usePastHero } from "./usePastHero";
 import { StarVeil, type Veil } from "./StarVeil";
 
 /** Marco persistente: header, transición de entrada y detalle de producto. */
@@ -18,8 +17,6 @@ export function Shell({ children }: { children: ReactNode }) {
   const [veil, setVeil] = useState<Veil | null>(null);
   // El detalle pertenece a la pantalla que lo abrió: al navegar, desaparece.
   const open = viewer?.path === pathname ? viewer : null;
-  // En la portada el header aparece recién al bajar.
-  const pastHero = usePastHero(pathname === "/");
 
   // Al cambiar de pantalla con un producto abierto, se descarta.
   useEffect(() => () => setViewer(null), [pathname]);
@@ -34,7 +31,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   const enterSection = useCallback(
-    (href: string, event: React.MouseEvent) => {
+    (href: string, event: React.MouseEvent, replace = false) => {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
       if (reduced || modified) return; // navegación normal del enlace
       event.preventDefault();
@@ -43,7 +40,7 @@ export function Shell({ children }: { children: ReactNode }) {
       const y = event.clientY || window.innerHeight / 2;
       // Radio interno de la estrella de 100px ≈ 20px.
       const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      setVeil({ href, x, y, scale: reach / 19, dark: href === "/perfumeria" });
+      setVeil({ href, x, y, scale: reach / 19, dark: href === "/perfumeria", replace });
     },
     [reduced],
   );
@@ -59,14 +56,14 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <ShellContext.Provider value={value}>
-        {(pathname !== "/" || pastHero) && (
+        {pathname !== "/" && (
           <Header pathname={pathname} onClose={open ? closeViewer : null} />
         )}
         <div inert={open !== null}>{children}</div>
         {open && <ProductView request={open} onClose={closeViewer} onClosed={onClosed} />}
         <AnimatePresence onExitComplete={() => setVeil(null)}>
           {veil && veil.href !== pathname && (
-            <StarVeil veil={veil} onCovered={() => router.push(veil.href)} />
+            <StarVeil veil={veil} onCovered={() => router[veil.replace ? "replace" : "push"](veil.href)} />
           )}
         </AnimatePresence>
       </ShellContext.Provider>

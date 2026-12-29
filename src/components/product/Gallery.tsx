@@ -17,6 +17,8 @@ type Props = {
   placeholder?: string;
   /** La primera foto está "volando": se oculta hasta que aterriza. */
   flying: boolean;
+  /** El detalle se está cerrando: las miniaturas se retiran primero. */
+  closing: boolean;
   trackRef: RefObject<HTMLDivElement | null>;
   firstRef: Ref<HTMLSpanElement>;
 };
@@ -25,7 +27,7 @@ type Props = {
  * Foto principal con swipe nativo, miniaturas y acercamiento al tocar. El giro
  * entre fotos es CSS ligado al scroll (`.gallery-turn`), sin JS.
  */
-export function Gallery({ product, placeholder, flying, trackRef, firstRef }: Props) {
+export function Gallery({ product, placeholder, flying, closing, trackRef, firstRef }: Props) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
   const press = useRef({ x: 0, y: 0, dragged: false });
@@ -91,6 +93,7 @@ export function Gallery({ product, placeholder, flying, trackRef, firstRef }: Pr
                   }
                   style={i === 0 && flying ? { visibility: "hidden" } : undefined}
                 >
+                  {photo.view !== "worn" && !zoomed && !flying && <span aria-hidden className="floor floor--detail" />}
                   <span className="zoomable absolute inset-0 block" data-zoom={zoomed}>
                     <Image
                       src={photo.src}
@@ -116,7 +119,7 @@ export function Gallery({ product, placeholder, flying, trackRef, firstRef }: Pr
       </div>
 
       {several && (
-        <ul aria-label="Vistas" className="flex justify-center gap-4 pt-2 short:pt-1">
+        <ul aria-label="Vistas" className={`thumbs flex justify-center gap-4 pt-2 short:pt-1 ${closing ? "invisible opacity-0" : ""}`}>
           {product.photos.map((photo, i) => (
             <li key={photo.src}>
               <button

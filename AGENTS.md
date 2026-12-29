@@ -59,10 +59,10 @@ src/fonts/neokult.woff2   tipografía de marca (generada)
 scripts/                  build-brand-font.py y neokult-glyphs.json
 src/components/
   brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, paths.ts
-  layout/                 Shell, Header, StarVeil, sections.ts, context.ts, usePastHero.ts
+  layout/                 Shell, Header, StarVeil, sections.ts, context.ts
   screens/                Home, Clothing, Perfumery, SectionShell
   product/                ProductObject, ProductView, Gallery, SizePicker
-  store/                  ModelsCarousel, StoreInfo
+  store/                  ClothingIntro, StoreInfo
   ui/                     Tilt (inclinación con mouse)
   motion.ts               curva de animación compartida
 public/images/            Indumentaria/…, Perfumes/…
@@ -101,27 +101,28 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 
 ## Identidad visual
 
-- Portada, modelos y perfumes sobre negro; **ropa sobre gris claro** (`.theme-light`), para diferenciarlas. El header siempre negro.
+- Portada y perfumes sobre negro; **ropa sobre gris claro** (`.theme-light`), para diferenciarlas. El header siempre negro.
 - Nombre: texto con la tipografía propia, nunca imagen.
 - **Botones** (`.btn`, `.btn--solid`): los de la portada, lleno o contorno con radio 5px. Usan `--ink`/`--paper`; lo elegido va lleno.
-- **Productos sin tarjeta**: objeto con luz propia sobre negro (`.spotlight`), sombra de piso (`.floor`) y profundidad.
+- **Tarjetas** (`.card`): Ropa, placa gris que al abrirse se vuelve blanca; Perfumes, nicho en arco grafito que se vuelve negro. Siempre con sombra de piso (`.floor`). Los colores se repiten en `SURFACE` de `ProductView`.
 - La estrella señala el modelo activo y es la transición desde la portada.
 
 ## Navegación
 
 | Ruta | Pantalla |
 |---|---|
-| `/` | Portada; debajo, modelos y local |
-| `/indumentaria` | Ropa, con filtro por categoría, y local al pie |
+| `/` | Portada; debajo, el local |
+| `/indumentaria` | Portada con modelos (`ClothingIntro`), catálogo con filtro y local al pie |
 | `/perfumeria` | Perfumes y local al pie |
 
 - El scroll vertical es el del documento. No interceptar gestos.
-- Header: emblema (o Volver) y el cambio Ropa / Perfumes; en la portada aparece al bajar.
+- Header (no en la portada): emblema (o Volver) y **un** botón con la sección a la que se puede ir; usa el mismo `enterSection` que las puertas del inicio.
 - Las rutas viejas por categoría redirigen a `/indumentaria`.
 
 ## Detalle de producto
 
 - `openViewer({ product, source, variant })`. La foto viaja desde `data-source` y vuelve al cerrar.
+- La tarjeta (`data-card`) se expande hasta la pantalla y cambia de color.
 - Galería con swipe nativo, miniaturas y acercamiento al tocar; precio, talles y tabla al lado o debajo.
 - Abrir agrega una entrada al historial: "Volver", el atrás del celular y Escape cierran.
 

@@ -1,9 +1,8 @@
 "use client";
 
-import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { EASE } from "@/components/motion";
+import { useShell } from "./context";
 import { SECTIONS } from "./sections";
 
 type Props = {
@@ -12,8 +11,11 @@ type Props = {
   onClose: (() => void) | null;
 };
 
-/** Barra fija: marca (o volver) y el cambio Ropa / Perfumes, siempre a mano. */
+/** Barra fija: marca (o volver) y el botón para pasar a la otra sección. */
 export function Header({ pathname, onClose }: Props) {
+  const { enterSection } = useShell();
+  const target = SECTIONS.find((section) => section.href !== pathname)!;
+
   return (
     <header className="header-in fixed inset-x-0 top-0 z-[60] flex h-[calc(4.25rem+env(safe-area-inset-top))] items-center justify-between bg-black px-3 pt-[env(safe-area-inset-top)] text-white md:px-12">
       {onClose ? (
@@ -31,30 +33,19 @@ export function Header({ pathname, onClose }: Props) {
         </Link>
       )}
 
-      <nav aria-label="Categorías" className="flex gap-1.5">
-        {SECTIONS.map((section) => {
-          const active = section.href === pathname;
-          return (
-            <Link
-              key={section.href}
-              href={section.href}
-              aria-current={active ? "page" : undefined}
-              // Con un producto abierto, la entrada extra del historial se reemplaza.
-              replace={onClose !== null}
-              onClick={(event) => {
-                if (!active || !onClose) return;
-                event.preventDefault();
-                onClose();
-              }}
-              className={`btn press relative isolate flex h-10 items-center px-3 font-display text-lg font-black uppercase ${active ? "text-black" : ""}`}
-            >
-              {active && (
-                <motion.span layoutId="section-fill" aria-hidden className="btn btn--solid absolute -inset-0.5 -z-10" transition={{ duration: 0.45, ease: EASE }} />
-              )}
-              {section.label}
-            </Link>
-          );
-        })}
+      {/* Un solo botón: siempre muestra a dónde se puede ir. */}
+      <nav aria-label="Cambiar de sección">
+        <Link
+          href={target.href}
+          // Con un producto abierto, la entrada extra del historial se reemplaza.
+          replace={onClose !== null}
+          onClick={(event) => enterSection(target.href, event, onClose !== null)}
+          className={`btn press flex h-10 min-w-30 items-center justify-center px-3 font-display text-lg font-black uppercase ${
+            target.variant === "clothing" ? "btn--solid" : ""
+          }`}
+        >
+          {target.label}
+        </Link>
       </nav>
     </header>
   );

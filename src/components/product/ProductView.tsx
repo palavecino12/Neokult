@@ -28,13 +28,37 @@ const delta = (from: DOMRect, to: DOMRect) => ({
 
 type Props = { request: ViewerRequest; onClose: () => void; onClosed: () => void };
 
+/** Color de partida (la tarjeta) y de llegada (el detalle). */
+const SURFACE = {
+  clothing: { card: "#dbdbdb", page: "#ffffff" },
+  perfume: { card: "#171717", page: "#000000" },
+};
+const FULL = "inset(0px 0px 0px 0px round 0px 0px 0px 0px)";
+
+/** Recorte de pantalla completa que coincide con la tarjeta de origen. */
+function cardClip(source: string) {
+  const card = document.querySelector(`[data-source="${source}"]`)?.closest("[data-card]");
+  if (!card) return null;
+  const box = card.getBoundingClientRect();
+  const style = getComputedStyle(card);
+  // El arco se define en unidades relativas: se limita al semicírculo real.
+  const radius = (value: string) => `${Math.min(parseFloat(value) || 0, box.width / 2)}px`;
+  const top = radius(style.borderTopLeftRadius);
+  const bottom = radius(style.borderBottomLeftRadius);
+  return `inset(${box.top}px ${document.documentElement.clientWidth - box.right}px ${window.innerHeight - box.bottom}px ${box.left}px round ${top} ${top} ${bottom} ${bottom})`;
+}
+
 /**
  * Detalle: galería sobre su propia luz y, al lado o debajo, precio, talles y
- * medidas. La foto viaja desde la grilla (`data-source`) y vuelve al cerrar.
+ * medidas. La tarjeta de origen se expande y cambia de color, la foto viaja
+ * con ella, y todo vuelve a su lugar al cerrar.
  */
 export function ProductView({ request, onClose, onClosed }: Props) {
   const { product, variant } = request;
   const light = variant === "clothing";
+  const surface = SURFACE[variant];
+  const [from] = useState(() => cardClip(request.source));
+  const [to, setTo] = useState<string | null>(null);
   const reduced = useReducedMotion();
   const dialog = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -77,9 +101,10 @@ export function ProductView({ request, onClose, onClosed }: Props) {
       closing
         ? { x: [0, d.x], y: [0, d.y], scale: [1, d.scale], rotateY: [0, -14] }
         : { x: [d.x, 0], y: [d.y, 0], scale: [d.scale, 1], rotateY: [-22, 0] },
-      { duration: closing ? 0.36 : 0.55, ease: EASE },
+      { duration: closing ? 0.42 : 0.6, ease: EASE },
     );
-    controls.then(() => (closing ? onClosed() : setFlight(null)));
+    // Al cerrar, quien avisa que terminó es la tarjeta.
+    if (!closing) controls.then(() => setFlight(null));
     return () => controls.stop();
     // Solo cuando arranca o termina un vuelo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -90,10 +115,10 @@ export function ProductView({ request, onClose, onClosed }: Props) {
       // Solo hace el recorrido inverso si la primera foto está a la vista.
       const onFirst = (track.current?.scrollLeft ?? 0) < 8 && (dialog.current?.scrollTop ?? 0) < 8;
       setClosing(true);
+      setTo(cardClip(request.source));
+      if (reduced) return onClosed();
       if (onFirst && first.current && placeholder && source() && !reduced) {
         setFlight(toBox(first.current.getBoundingClientRect()));
-      } else {
-        window.setTimeout(onClosed, reduced ? 0 : 250);
       }
     };
     const onKey = (e: KeyboardEvent) => {
@@ -108,6 +133,8 @@ export function ProductView({ request, onClose, onClosed }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onClose, onClosed, placeholder, reduced]);
 
+  const morph = !reduced && from !== null;
+
   return (
     <div
       ref={dialog}
@@ -115,14 +142,33 @@ export function ProductView({ request, onClose, onClosed }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label={product.name}
-      className={`fixed inset-0 z-50 overflow-y-auto overscroll-contain pt-[calc(4.25rem+env(safe-area-inset-top))] outline-none short:overflow-hidden lg:overflow-hidden ${light ? "theme-light" : "text-white"}`}
+      className={`fixed inset-0 z-50 overflow-y-auto overscroll-contain pt-[calc(4.25rem+env(safe-area-inset-top))] outline-none short:overflow-hidden lg:overflow-hidden ${light ? "theme-light detail" : "text-white"}`}
     >
+      {/* La tarjeta que se expande hasta ser la pantalla. */}
       <motion.div
         aria-hidden
-        initial={{ opacity: 0 }}
-        animate={{ opacity: closing ? 0 : 1 }}
-        transition={{ duration: reduced ? 0 : 0.28 }}
-        className="fixed inset-0 bg-(--paper)"
+        className="fixed inset-0"
+        initial={
+          morph
+            ? { clipPath: from, backgroundColor: surface.card, opacity: 0 }
+            : { clipPath: FULL, backgroundColor: surface.page, opacity: 0 }
+        }
+        animate={
+          closing
+            ? {
+                clipPath: morph ? (to ?? from) : FULL,
+                backgroundColor: morph ? surface.card : surface.page,
+                opacity: morph ? [1, 1, 0] : 0,
+              }
+            : { clipPath: FULL, backgroundColor: surface.page, opacity: 1 }
+        }
+        transition={{
+          duration: reduced ? 0 : closing ? 0.45 : 0.6,
+          ease: EASE,
+          backgroundColor: { duration: reduced ? 0 : closing ? 0.35 : 0.7, ease: "easeInOut" },
+          opacity: closing ? { duration: reduced ? 0 : 0.5, times: [0, 0.75, 1] } : { duration: reduced ? 0 : 0.12 },
+        }}
+        onAnimationComplete={() => closing && onClosed()}
       />
 
       <div className="relative short:grid short:h-full short:grid-cols-2 lg:grid lg:h-full lg:grid-cols-[1.3fr_1fr]">
@@ -135,6 +181,7 @@ export function ProductView({ request, onClose, onClosed }: Props) {
               product={product}
               placeholder={placeholder}
               flying={flight !== null}
+              closing={closing}
               trackRef={track}
               firstRef={first}
             />
@@ -144,7 +191,7 @@ export function ProductView({ request, onClose, onClosed }: Props) {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: closing ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.4, delay: closing || reduced ? 0 : 0.25, ease: EASE }}
+          transition={{ duration: closing ? 0.12 : 0.4, delay: closing || reduced ? 0 : 0.25, ease: EASE }}
           className="px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 text-center short:min-h-0 short:overflow-y-auto lg:overflow-y-auto lg:pr-12 lg:pt-10 lg:text-left"
         >
           <div className="mx-auto max-w-md">

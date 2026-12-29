@@ -5,8 +5,9 @@ import { useRef, useState } from "react";
 import { useShell } from "@/components/layout/context";
 import { EASE } from "@/components/motion";
 import { ProductObject } from "@/components/product/ProductObject";
+import { ClothingIntro } from "@/components/store/ClothingIntro";
 import { categories } from "@/data/catalog";
-import { SectionShell } from "./SectionShell";
+import { CATALOG_ID, SectionShell } from "./SectionShell";
 
 const FILTERS = [{ id: "todo", label: "Todo" }, ...categories];
 
@@ -27,7 +28,7 @@ export function Clothing() {
   };
 
   return (
-    <SectionShell title="Ropa" light>
+    <SectionShell title="Ropa" light intro={<ClothingIntro catalogId={CATALOG_ID} />}>
       <div ref={top} className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))]" />
       <div className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-10 bg-(--paper)">
         <div role="group" aria-label="Filtrar por categoría" className="flex gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-2 [scrollbar-width:none] md:px-12">
@@ -51,15 +52,15 @@ export function Clothing() {
         </div>
       </div>
 
-      {/* Sin tarjetas: cada prenda es un objeto. La key repite la entrada al filtrar. */}
-      <ul key={filter} className="grid grid-cols-2 gap-x-2 gap-y-6 px-2 pb-14 pt-3 md:grid-cols-3 md:gap-x-6 md:px-10 lg:grid-cols-4">
-        {products.map((product, i) => (
-          <li key={product.id} className="max-md:even:translate-y-10">
+      {/* La key repite la entrada al filtrar. */}
+      <ul key={filter} className="grid grid-cols-2 gap-2.5 px-2.5 pb-6 pt-3 md:grid-cols-3 md:gap-5 md:px-10 lg:grid-cols-4">
+        {products.map((product) => (
+          <li key={product.id}>
             <div className="object-in">
               <ProductObject
                 product={product}
+                variant="clothing"
                 source={`clothing:${product.id}`}
-                eager={i < 4}
                 onOpen={() => openViewer({ product, source: `clothing:${product.id}`, variant: "clothing" })}
               />
             </div>

@@ -31,7 +31,8 @@ a {
    Los de la portada: blanco lleno o contorno, esquinas apenas redondeadas.
    Toman el color del tema, así funcionan sobre negro y sobre gris claro. */
 :root { --paper: #000; --ink: #fff; }
-.theme-light { --paper: #e7e7e7; --ink: #000; color: var(--ink); }
+.theme-light { --paper: #efefef; --ink: #000; color: var(--ink); }
+.theme-light.detail { --paper: #fff; }
 .btn {
   border: 2px solid var(--ink);
   border-radius: 5px;
@@ -142,11 +143,40 @@ a {
 }
 .zoomable[data-zoom="true"] { transform: scale(2.4); }
 
-/* ---------- Carrusel de modelos ---------- */
+/* ---------- Tarjetas ----------
+   El color sólido tiene que coincidir con `SURFACE` en ProductView. */
+.card {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s;
+}
+.card--clothing { background: #dbdbdb; border-radius: 10px; }
+.card--perfume {
+  background: #171717;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 50cqw 50cqw 10px 10px;
+}
+.card--clothing .floor { background: radial-gradient(closest-side, rgb(0 0 0 / 0.38), transparent); }
+.product:active .card { transform: scale(0.975); }
+@media (hover: hover) {
+  .product:hover .card { box-shadow: 0 1.25rem 2rem -1.25rem rgb(0 0 0 / 0.45); }
+}
+.thumbs {
+  animation: fade-in 0.3s ease 0.3s backwards;
+  transition: opacity 0.1s, visibility 0.1s;
+}
+.floor--detail { bottom: 3%; height: 6%; }
+
+/* ---------- Portada de Ropa ---------- */
+.intro {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 4.25rem - env(safe-area-inset-top));
+}
 .models-track {
   --slide: min(74vw, 26rem);
   display: flex;
-  margin-top: 1.5rem;
+  flex: 1;
+  min-height: 11rem;
+  margin-top: 0.5rem;
   padding-inline: calc(50% - var(--slide) / 2);
   overflow-x: auto;
   overflow-y: hidden;
@@ -155,31 +185,36 @@ a {
   scrollbar-width: none;
 }
 .models-slide {
+  position: relative;
   flex: 0 0 var(--slide);
-  height: clamp(22rem, 68svh, 42rem);
   scroll-snap-align: center;
   perspective: 1000px;
 }
 .models-figure {
   position: absolute;
   inset: 2rem 0 0;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 60%, transparent);
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s;
 }
 .models-number {
   position: absolute;
   inset: 0 0 auto;
   font-family: var(--font-display);
-  font-size: clamp(8rem, 40vw, 15rem);
+  font-size: clamp(7rem, min(40vw, 28svh), 15rem);
   font-weight: 900;
   line-height: 0.85;
   color: transparent;
-  -webkit-text-stroke: 1px rgb(255 255 255 / 0.3);
+  -webkit-text-stroke: 1px rgb(0 0 0 / 0.22);
   transition: opacity 0.6s;
 }
-.models-slide:not([data-pos="center"]) .models-figure { opacity: 0.35; transform: rotateY(22deg) scale(0.82); }
+.models-slide:not([data-pos="center"]) .models-figure { opacity: 0.3; transform: rotateY(22deg) scale(0.82); }
 .models-slide[data-pos="right"] .models-figure { transform: rotateY(-22deg) scale(0.82); }
 .models-slide:not([data-pos="center"]) .models-number { opacity: 0; }
+
+/* Celular acostado: la portada entera tiene que entrar en la pantalla. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .models-track { min-height: 9rem; margin-top: 0; }
+  .models-figure { inset: 0; }
+}
 
 .map-frame { filter: grayscale(1); }
 main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.9); }
@@ -193,6 +228,7 @@ main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.
 @keyframes object-in {
   from { opacity: 0; transform: perspective(900px) translateY(2rem) rotateX(24deg) scale(0.9); }
 }
+@keyframes intro-out { to { opacity: 0.15; transform: scale(0.94); } }
 @keyframes turn {
   0% { opacity: 0.2; transform: perspective(900px) rotateY(38deg) scale(0.85); }
   50% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
@@ -214,10 +250,12 @@ main:not(.theme-light) .map-frame { filter: grayscale(1) invert(0.9) contrast(0.
     animation-range: entry 0% entry 75%;
   }
   .gallery-turn { animation: turn linear both; animation-timeline: view(inline); }
+  /* La portada de Ropa se aleja mientras entra el catálogo. */
+  .intro { animation: intro-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn { animation: none; }
-  .press, .floor, .lift, .tilt-body, .zoomable, .models-figure { transition: none; }
+  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn, .intro, .thumbs { animation: none; }
+  .press, .card, .floor, .lift, .tilt-body, .zoomable, .models-figure { transition: none; }
   .tilt-body { transform: none; }
 }

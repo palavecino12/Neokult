@@ -25,7 +25,7 @@ export function StoreInfo() {
   const mapId = useId();
 
   return (
-    <footer className="mx-auto max-w-3xl px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-10 text-center">
+    <footer id="local" className="mx-auto max-w-3xl px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-10 text-center">
       <h2 className="sr-only">El local</h2>
       <p className="flex items-center justify-center gap-2 font-display text-[clamp(2rem,9vw,3.25rem)] font-black uppercase leading-none">
         <Pin />

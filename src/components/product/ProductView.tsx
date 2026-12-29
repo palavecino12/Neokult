@@ -30,7 +30,7 @@ type Props = { request: ViewerRequest; onClose: () => void; onClosed: () => void
 
 /** Color de partida (la tarjeta) y de llegada (el detalle). */
 const SURFACE = {
-  clothing: { card: "#dbdbdb", page: "#ffffff" },
+  clothing: { card: "#cfcfcf", page: "#f3f3f3" },
   perfume: { card: "#171717", page: "#000000" },
 };
 const FULL = "inset(0px 0px 0px 0px round 0px 0px 0px 0px)";
@@ -142,7 +142,7 @@ export function ProductView({ request, onClose, onClosed }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label={product.name}
-      className={`fixed inset-0 z-50 overflow-y-auto overscroll-contain pt-[calc(4.25rem+env(safe-area-inset-top))] outline-none short:overflow-hidden lg:overflow-hidden ${light ? "theme-light detail" : "text-white"}`}
+      className={`fixed inset-0 z-50 overflow-y-auto overscroll-contain pt-[calc(var(--header-h)+env(safe-area-inset-top))] outline-none short:overflow-hidden lg:overflow-hidden ${light ? "theme-light detail" : "text-white"}`}
     >
       {/* La tarjeta que se expande hasta ser la pantalla. */}
       <motion.div

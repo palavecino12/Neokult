@@ -19,7 +19,7 @@ type Props = {
 };
 
 /**
- * Tarjeta con el producto apoyado sobre su sombra. Ropa: placa gris. Perfumes:
+ * Tarjeta con el producto apoyado sobre su sombra. Indumentaria: placa gris. Perfumes:
  * nicho en arco sobre grafito. Al abrirla, `data-card` se expande (ProductView).
  */
 export function ProductObject({ product, source, variant, eager, frame, onOpen }: Props) {

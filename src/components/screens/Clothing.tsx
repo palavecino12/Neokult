@@ -28,9 +28,9 @@ export function Clothing() {
   };
 
   return (
-    <SectionShell title="Ropa" light intro={<ClothingIntro catalogId={CATALOG_ID} />}>
-      <div ref={top} className="scroll-mt-[calc(4.25rem+env(safe-area-inset-top))]" />
-      <div className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-10 bg-(--paper)">
+    <SectionShell title="Indumentaria" light intro={<ClothingIntro catalogId={CATALOG_ID} />}>
+      <div ref={top} className="scroll-mt-[calc(var(--header-h)+env(safe-area-inset-top))]" />
+      <div className="sticky top-[calc(var(--header-h)+env(safe-area-inset-top))] z-10 bg-(--paper)">
         <div role="group" aria-label="Filtrar por categoría" className="flex gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-2 [scrollbar-width:none] md:px-12">
           {FILTERS.map((f) => {
             const active = f.id === filter;

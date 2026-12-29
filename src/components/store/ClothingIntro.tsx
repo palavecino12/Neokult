@@ -6,15 +6,13 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Star } from "@/components/brand/Star";
 import { MODELS } from "@/data/store";
 
-const number = (i: number) => String(i + 1).padStart(2, "0");
-
 /**
- * Portada de la sección Ropa: titular, los modelos en carrusel (scroll nativo,
- * el centrado toma protagonismo) y el paso al catálogo.
+ * Portada de la sección Indumentaria: titular de fondo, los modelos en carrusel
+ * (scroll nativo, el centrado toma protagonismo) y el paso al catálogo.
  */
 export function ClothingIntro({ catalogId }: { catalogId: string }) {
   const track = useRef<HTMLUListElement>(null);
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(0);
   const behavior = useReducedMotion() ? ("auto" as const) : ("smooth" as const);
 
   const offset = (i: number) => {
@@ -25,9 +23,9 @@ export function ClothingIntro({ catalogId }: { catalogId: string }) {
 
   const goTo = (i: number) => track.current?.scrollTo({ left: offset(i), behavior });
 
-  // Arranca en el del medio, con los otros dos asomando.
+  // Arranca en el primero, con los demás a la derecha.
   useLayoutEffect(() => {
-    track.current!.scrollLeft = offset(1);
+    track.current!.scrollLeft = offset(0);
   }, []);
 
   const onScroll = () => {
@@ -37,27 +35,27 @@ export function ClothingIntro({ catalogId }: { catalogId: string }) {
 
   return (
     <section aria-labelledby="intro-title" className="intro">
-      <div className="title-in px-4 pt-5 text-center short:pt-2">
-        <h1 id="intro-title" className="text-balance font-display text-[clamp(3rem,min(15vw,11svh),7.5rem)] font-black uppercase leading-[0.85] short:text-4xl">
-          Vestí tu propio culto
-        </h1>
-        <p className="mx-auto mt-2 max-w-sm text-balance text-sm opacity-70 short:hidden">
-          Oversize, baggy y calle. Elegí tu próxima pieza y armá un look que se note.
-        </p>
-      </div>
+      <h1 id="intro-title" className="intro-title title-in">
+        <span className="block">Vestí tu</span>
+        <span className="block">propio culto</span>
+      </h1>
 
       <ul ref={track} onScroll={onScroll} aria-label="Modelos" className="models-track">
-        {MODELS.map((src, i) => (
-          <li key={src} className="models-slide" data-pos={i === active ? "center" : i < active ? "left" : "right"}>
-            <button type="button" onClick={() => goTo(i)} aria-label={`Ver modelo ${i + 1}`} className="relative block size-full cursor-pointer">
-              <span aria-hidden className="models-number">{number(i)}</span>
+        {MODELS.map((model, i) => (
+          <li
+            key={model.src}
+            data-model={model.id}
+            data-pos={i === active ? "center" : i < active ? "left" : "right"}
+            className="models-slide"
+          >
+            <button type="button" onClick={() => goTo(i)} aria-label={`Ver modelo ${model.id}`} className="relative block size-full cursor-pointer">
               <span className="models-figure">
                 <Image
-                  src={src}
-                  alt={`Modelo ${i + 1} con prendas NEOKULT`}
+                  src={model.src}
+                  alt={`Modelo ${model.id} con prendas NEOKULT`}
                   fill
                   loading="eager"
-                  sizes="(min-width: 1024px) 30vw, 76vw"
+                  sizes="(min-width: 1024px) 30vw, 84vw"
                   draggable={false}
                   className="object-contain object-bottom"
                 />
@@ -67,14 +65,14 @@ export function ClothingIntro({ catalogId }: { catalogId: string }) {
         ))}
       </ul>
 
-      <div className="flex flex-col items-center gap-1 pb-[max(1rem,env(safe-area-inset-bottom))] short:pb-2 short:flex-row short:justify-center short:gap-4">
+      <div className="relative z-10 flex flex-col items-center gap-1 pb-[max(1rem,env(safe-area-inset-bottom))] short:flex-row short:justify-center short:gap-4 short:pb-2">
         <div className="flex">
-          {MODELS.map((src, i) => (
+          {MODELS.map((model, i) => (
             <button
-              key={src}
+              key={model.src}
               type="button"
               onClick={() => goTo(i)}
-              aria-label={`Modelo ${i + 1}`}
+              aria-label={`Modelo ${model.id}`}
               aria-current={i === active}
               className="press flex size-11 cursor-pointer items-center justify-center"
             >

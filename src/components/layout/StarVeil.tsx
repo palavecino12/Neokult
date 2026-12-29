@@ -22,7 +22,7 @@ export function StarVeil({ veil, onCovered }: { veil: Veil; onCovered: () => voi
         transition={{ duration: 0.55, ease: [0.6, 0, 0.3, 1] }}
         onAnimationComplete={onCovered}
       >
-        <path d={STAR_PATH} fill={veil.dark ? "#000" : "#efefef"} stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <path d={STAR_PATH} fill={veil.dark ? "#000" : "#e3e3e3"} stroke="#fff" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </motion.svg>
     </motion.div>
   );

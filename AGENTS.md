@@ -28,7 +28,7 @@ Web de presentación de NEOKULT (indumentaria urbana y perfumes). Prioridad abso
 
 Solo frontend. **No** hay carrito, checkout, pagos, backend, base de datos, autenticación ni panel. No agregarlos sin pedido explícito.
 
-**No inventar** nombres comerciales, marcas, materiales ni descripciones. Precios, talles y medidas de ropa son **datos de ejemplo** (pedidos para completar el diseño): viven solo en `src/data/commerce.ts` y la interfaz los avisa mientras `IS_EXAMPLE_DATA` sea `true`.
+**No inventar** nombres comerciales, marcas, materiales ni descripciones. Precios, talles y medidas de indumentaria son **datos de ejemplo** (pedidos para completar el diseño): viven solo en `src/data/commerce.ts` y la interfaz los avisa mientras `IS_EXAMPLE_DATA` sea `true`.
 
 ## Stack
 
@@ -36,7 +36,7 @@ Solo frontend. **No** hay carrito, checkout, pagos, backend, base de datos, aute
 - Tailwind CSS 4 (vía `@tailwindcss/turbopack`, ver `next.config.ts`)
 - Motion (`motion/react`)
 - `next/image` (AVIF/WebP bajo demanda)
-- Fuentes autoalojadas: `@fontsource/barlow-condensed` (títulos) y `@fontsource-variable/jost` (texto). No se usa Google Fonts.
+- Fuentes autoalojadas: `@fontsource/saira-extra-condensed` (titular de fondo de Indumentaria), `@fontsource/barlow-condensed` (títulos) y `@fontsource-variable/jost` (texto). No se usa Google Fonts.
 
 ## Comandos
 
@@ -70,7 +70,7 @@ public/images/            Indumentaria/…, Perfumes/…
 
 ## Tipografía de marca
 
-`font-brand` ("Neokult Display") tiene **solo N E O K U L T y espacio** (mayúsculas; las minúsculas usan el mismo glifo). Cualquier otra letra cae en Barlow Condensed: no usarla en textos generales. Para editar o sumar letras: `scripts/neokult-glyphs.json` (CAP 700, UPM 1000, hueco en sentido contrario al exterior; E, O, U y T tienen overshoot fuera de 0..700) y `python3 scripts/build-brand-font.py` (requiere `fonttools` y `brotli`). Los SVG del wordmark usan `viewBox` de alto 730 con la base en `y=716` para que ese overshoot no se recorte.
+`font-brand` ("Neokult Display") tiene **solo N E O K U L T y espacio** (mayúsculas; las minúsculas usan el mismo glifo). Cualquier otra letra cae en Barlow Condensed: no usarla en textos generales. El titular de fondo de Indumentaria (`.intro-title`) usa Saira Extra Condensed en peso 900. Para editar o sumar letras: `scripts/neokult-glyphs.json` (CAP 700, UPM 1000, hueco en sentido contrario al exterior; E, O, U y T tienen overshoot fuera de 0..700) y `python3 scripts/build-brand-font.py` (requiere `fonttools` y `brotli`). Los SVG del wordmark usan `viewBox` de alto 730 con la base en `y=716` para que ese overshoot no se recorte.
 
 ## Convenciones de código
 
@@ -101,10 +101,10 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 
 ## Identidad visual
 
-- Portada y perfumes sobre negro; **ropa sobre gris claro** (`.theme-light`), para diferenciarlas. El header siempre negro.
+- Portada y perfumes sobre negro; **indumentaria sobre gris claro** (`.theme-light`), para diferenciarlas. El header siempre negro.
 - Nombre: texto con la tipografía propia, nunca imagen.
 - **Botones** (`.btn`, `.btn--solid`): los de la portada, lleno o contorno con radio 5px. Usan `--ink`/`--paper`; lo elegido va lleno.
-- **Tarjetas** (`.card`): Ropa, placa gris que al abrirse se vuelve blanca; Perfumes, nicho en arco grafito que se vuelve negro. Siempre con sombra de piso (`.floor`). Los colores se repiten en `SURFACE` de `ProductView`.
+- **Tarjetas** (`.card`): Indumentaria, placa gris que al abrirse se vuelve blanca; Perfumes, nicho en arco grafito que se vuelve negro. Siempre con sombra de piso (`.floor`). Los colores se repiten en `SURFACE` de `ProductView`.
 - La estrella señala el modelo activo y es la transición desde la portada.
 
 ## Navegación

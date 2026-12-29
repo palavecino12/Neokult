@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DoorFrame } from "@/components/brand/DoorFrame";
 import { EmblemStar, Orbit, SplitWordmark } from "@/components/brand/Logo";
 import { useShell } from "@/components/layout/context";
 import { SECTIONS } from "@/components/layout/sections";
@@ -30,15 +31,19 @@ export function Home() {
         <nav aria-label="Secciones" className="home-doors">
           {[...SECTIONS].reverse().map((section, i) => {
             const dark = section.variant === "perfume";
+            const clothing = section.variant === "clothing";
             return (
               <Link
                 key={section.href}
                 href={section.href}
                 onClick={(e) => enterSection(section.href, e)}
-                className={`door press flex items-center justify-center text-center font-display text-[clamp(1.6rem,8vw,2.5rem)] font-black uppercase leading-none ${dark ? "door--dark text-white" : "text-black"}`}
+                className={`door press door--frame flex items-center justify-center text-center font-display text-[clamp(1.6rem,8vw,2.5rem)] font-black uppercase leading-none ${
+                  clothing ? "text-black" : "text-white"
+                }`}
                 style={{ animationDelay: `${0.55 + i * 0.1}s` }}
               >
-                {section.label}
+                <DoorFrame outlined={dark} />
+                <span className="relative z-10">{section.label}</span>
               </Link>
             );
           })}

@@ -235,20 +235,11 @@ a {
   pointer-events: none;
 }
 .stage-light { position: absolute; inset: 0; }
-.stage-star {
-  position: absolute;
-  top: -6cqh;
-  right: -34cqw;
-  width: min(108cqw, 90cqh);
-  height: auto;
-  aspect-ratio: 1;
-  color: #d3d3d3;
-}
 .stage-word {
   position: absolute;
   inset: 6cqh 0 auto;
   font-family: var(--font-condensed);
-  font-size: min(calc(200cqw / var(--letters)), 30cqh);
+  font-size: min(calc(190cqw / var(--letters)), 30cqh);
   font-weight: 900;
   line-height: 0.9;
   scale: 1 1.2;
@@ -452,7 +443,6 @@ main[data-page="clothing"] > .intro {
 .header-in { animation: fade-in 0.3s ease backwards; }
 .object-in { animation: object-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .stage { animation: fade-in 0.5s ease 0.25s backwards; transition: opacity 0.15s; }
-.stage-star { animation: star-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards; }
 
 /* Donde hay animaciones ligadas al scroll: la profundidad acompaña al dedo. */
 @supports (animation-timeline: view()) {
@@ -469,7 +459,7 @@ main[data-page="clothing"] > .intro {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn, .intro, .thumbs, .niche-light, .stage, .stage-star { animation: none; }
+  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn, .intro, .thumbs, .niche-light, .stage { animation: none; }
   .press, .card, .floor, .lift, .tilt-body, .zoomable, .models-figure { transition: none; }
   .tilt-body { transform: none; }
 }

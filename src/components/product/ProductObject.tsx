@@ -29,12 +29,13 @@ const SIZES = "(min-width: 1024px) 27vw, (min-width: 768px) 36vw, 54vw";
  */
 export function ProductObject({ product, source, variant, eager, frame, onOpen }: Props) {
   const clothing = variant === "clothing";
+  const isSneaker = product.id.startsWith("zapatilla-");
   const clipId = `card-clip-${variant}-${product.id}`;
   const perfume = clothing ? null : (product as Perfume);
   const style = perfume
     ? ({ "--tint": perfume.tint } as CSSProperties)
     : ({ "--card-clip": `url(#${clipId})` } as CSSProperties);
-  const { sizes, price, brand, name } = product;
+  const { price, brand, name } = product;
 
   return (
     <button type="button" onClick={onOpen} className="product block h-full w-full cursor-pointer [container-type:inline-size]">
@@ -66,7 +67,11 @@ export function ProductObject({ product, source, variant, eager, frame, onOpen }
               <span
                 data-source={source}
                 className={`absolute block aspect-square ${
-                  frame ? "" : "left-1/2 top-[54%] w-[min(108cqw,100cqh)] -translate-x-1/2 -translate-y-1/2"
+                  frame
+                    ? ""
+                    : `left-1/2 top-[54%] w-[min(108cqw,100cqh)] -translate-y-1/2 ${
+                        isSneaker ? "rotate-[16deg] -translate-x-[calc(50%-12px)]" : "-translate-x-1/2"
+                      }`
                 }`}
                 style={frame}
               >
@@ -87,15 +92,9 @@ export function ProductObject({ product, source, variant, eager, frame, onOpen }
             <span className="flex grow flex-col px-[9cqw] pb-[10cqw] text-left">
               <Arch className="h-2.5 text-white" />
               <span className="mt-1.5 block text-[clamp(0.75rem,8.2cqw,0.9375rem)] font-medium leading-tight text-black/70">{name}</span>
-              {(price || sizes) && (
-                <span className="mt-auto flex items-baseline justify-between gap-1 pt-1 font-display leading-none">
-                  {price && <span className="whitespace-nowrap text-[clamp(1.3rem,14cqw,1.75rem)] font-black tabular-nums">{formatPrice(price)}</span>}
-                  {sizes && (
-                    <span className="whitespace-nowrap text-[clamp(0.75rem,8cqw,0.9375rem)] font-bold text-black/55">
-                      <span className="sr-only">Talles </span>
-                      {sizes[0]}–{sizes[sizes.length - 1]}
-                    </span>
-                  )}
+              {price && (
+                <span className="mt-auto pt-1 font-display leading-none">
+                  <span className="whitespace-nowrap text-[clamp(1.3rem,14cqw,1.75rem)] font-black tabular-nums">{formatPrice(price)}</span>
                 </span>
               )}
             </span>

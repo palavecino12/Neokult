@@ -99,12 +99,14 @@ export function ProductView({ request, onClose, onClosed }: Props) {
     const el = ghost.current;
     const from = source();
     if (!flight || !el || !from) return;
+    const isSneaker = product.id.startsWith("zapatilla-");
+    const rot = isSneaker ? 16 : 0;
     const d = delta(from.getBoundingClientRect(), new DOMRect(flight.left, flight.top, flight.width, flight.height));
     const controls = animate(
       el,
       closing
-        ? { x: [0, d.x], y: [0, d.y], scale: [1, d.scale], rotateY: [0, -14] }
-        : { x: [d.x, 0], y: [d.y, 0], scale: [d.scale, 1], rotateY: [-22, 0] },
+        ? { x: [0, d.x], y: [0, d.y], scale: [1, d.scale], rotate: [0, rot], rotateY: [0, -14] }
+        : { x: [d.x, 0], y: [d.y, 0], scale: [d.scale, 1], rotate: [rot, 0], rotateY: [-22, 0] },
       { duration: closing ? 0.42 : 0.6, ease: EASE },
     );
     // Al cerrar, quien avisa que terminó es la tarjeta.

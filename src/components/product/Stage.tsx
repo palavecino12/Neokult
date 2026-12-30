@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { Star } from "@/components/brand/Star";
 import type { Section } from "@/components/layout/context";
 import type { Perfume, Product } from "@/data/catalog";
 
@@ -22,7 +21,6 @@ export function Stage({ product, variant, closing }: Props) {
   const word = product.category.split(" ")[0];
   return (
     <div aria-hidden className={`stage ${fade}`}>
-      <Star className="stage-star" />
       <div className="stage-word" style={{ "--letters": word.length } as CSSProperties}>{word}</div>
       {/* Loma con el trazo del header; se funde con el fondo antes de los datos. */}
       <svg viewBox="0 0 1000 400" preserveAspectRatio="none" className="stage-hill">

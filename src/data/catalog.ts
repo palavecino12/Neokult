@@ -33,8 +33,6 @@ export type Perfume = Product & {
   contentBox: [number, number, number, number];
   /** Ajuste de altura relativa entre frascos. */
   scale: number;
-  /** Color dominante del frasco: la luz de su nicho y de su detalle. */
-  tint: string;
 };
 
 /** Las categorías sin productos no se muestran en el sitio. */
@@ -150,7 +148,6 @@ export const categories: Category[] = groups
 
 const perfume = (
   n: number,
-  tint: string,
   contentBox: Perfume["contentBox"],
   scale = 1,
   extra: Partial<Product> = {},
@@ -162,7 +159,6 @@ const perfume = (
   category: "Perfumería",
   image: photos[0].src,
   photos,
-  tint,
   contentBox,
   scale,
   ...extra,
@@ -170,17 +166,17 @@ const perfume = (
 };
 
 export const perfumes: Perfume[] = [
-  perfume(1, "#b6863a", [150, 66, 866, 934]),
-  perfume(2, "#2b98ab", [323, 82, 704, 951], 1.08),
-  perfume(3, "#e79949", [205, 100, 800, 922], 0.98),
-  perfume(4, "#2982a2", [279, 92, 769, 937]),
-  perfume(5, "#eaa891", [201, 70, 827, 960]),
+  perfume(1, [150, 66, 866, 934]),
+  perfume(2, [323, 82, 704, 951], 1.08),
+  perfume(3, [205, 100, 800, 922], 0.98),
+  perfume(4, [279, 92, 769, 937]),
+  perfume(5, [201, 70, 827, 960]),
   // Marca y nombre leídos de la etiqueta visible en la propia imagen.
-  perfume(6, "#09948b", [51, 117, 973, 915], 0.86, {
+  perfume(6, [51, 117, 973, 915], 0.86, {
     brand: "Versace",
     name: "Crystal Emerald",
     description: "Eau de Parfum",
   }),
-  perfume(7, "#ba9a5e", [206, 37, 809, 985], 1.08),
-  perfume(8, "#7a7261", [250, 91, 782, 949]),
+  perfume(7, [206, 37, 809, 985], 1.08),
+  perfume(8, [250, 91, 782, 949]),
 ];

@@ -14,6 +14,13 @@ html,
 body {
   background: #000;
 }
+/* Sin esto, al abrir un producto en escritorio desaparece la barra y todo se corre. */
+@media (hover: hover) and (pointer: fine) {
+  html { scrollbar-gutter: stable; }
+  /* El hueco reservado toma el color del detalle abierto. */
+  html:has([role="dialog"].theme-light) { background: #e2e2e2; }
+  html:has([role="dialog"].theme-dark) { background: #1d1d1d; }
+}
 
 :focus-visible {
   outline: 2px solid currentColor;
@@ -32,8 +39,14 @@ a {
    Los de la portada: blanco lleno o contorno, esquinas apenas redondeadas.
    Toman el color del tema, así funcionan sobre negro y sobre gris claro. */
 :root { --paper: #000; --ink: #fff; --header-h: 5.5rem; }
-.theme-light { --paper: #e3e3e3; --ink: #000; color: var(--ink); }
+/* Indumentaria (clara) y perfumes: la misma paleta, invertida.
+   `--plate` es la tarjeta, `--hill` la loma del detalle, `--edge` los arcos y
+   `--shade` la sombra de apoyo (una luz sobre fondo oscuro).
+   `--plate` y `--paper` del detalle coinciden con `SURFACE` en ProductView. */
+.theme-light { --paper: #e3e3e3; --ink: #000; --plate: #cfcfcf; --hill: #cacaca; --edge: #fff; --shade: 0 0 0; color: var(--ink); }
+.theme-dark { --paper: #1c1c1c; --ink: #fff; --plate: #303030; --hill: #353535; --edge: #000; --shade: 255 255 255; color: var(--ink); }
 .theme-light.detail { --paper: #e2e2e2; }
+.theme-dark.detail { --paper: #1d1d1d; }
 /* Botón de marca: marco curvo (`DoorFrame`) detrás del texto. Lo elegido va
    lleno (texto `--paper`); el resto, contorno. */
 @layer components {
@@ -138,15 +151,14 @@ a {
 .spotlight--strong {
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.2) 60%, transparent);
 }
-.theme-light .spotlight { background: none; }
+:is(.theme-light, .theme-dark) .spotlight { background: none; }
 .floor {
   position: absolute;
   inset: auto 14% 1% 14%;
   height: 9%;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), transparent);
+  background: radial-gradient(closest-side, rgb(var(--shade) / 0.28), transparent);
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
 }
-.theme-light .floor { background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), transparent); }
 .tilt { perspective: 900px; }
 .tilt-body {
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
@@ -164,69 +176,32 @@ a {
 }
 .zoomable[data-zoom="true"] { transform: scale(2.4); }
 
-/* ---------- Tarjetas ----------
-   El color sólido tiene que coincidir con `SURFACE` en ProductView. */
+/* ---------- Tarjetas ---------- */
 .card {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s;
 }
-.card--clothing {
+.card {
   position: relative;
   isolation: isolate;
-  background: transparent;
 }
-.card--clothing::before {
+.card::before {
   position: absolute;
   z-index: -1;
   inset: 0;
   content: "";
-  background: #cfcfcf;
+  background: var(--plate);
   clip-path: var(--card-clip);
 }
-.card--clothing > * { position: relative; z-index: 1; }
-/* Nicho de perfume: arco grafito con un segundo arco interior, como un eco. */
-.card--perfume {
-  position: relative;
-  overflow: hidden;
-  background: #101010;
-  border-radius: 50cqw 50cqw 10px 10px;
-}
-.card--perfume::after {
-  position: absolute;
-  inset: 6px;
-  content: "";
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 50cqw 50cqw 6px 6px;
-  pointer-events: none;
-}
-/* Cada frasco ilumina su nicho con el color de su contenido (`--tint`). */
-.niche-light {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 70% 42% at 50% 58%, color-mix(in srgb, var(--tint) 46%, transparent), transparent 100%),
-    radial-gradient(ellipse 48% 55% at 50% 0%, rgb(255 255 255 / 0.11), transparent 100%);
-  pointer-events: none;
-}
-/* Reflejo del frasco sobre la base: la misma imagen, invertida y desvanecida. */
-.reflection {
-  position: absolute;
-  inset: 0;
-  opacity: 0.22;
-  transform: scaleY(-1);
-  transform-origin: 50% var(--base);
-  -webkit-mask-image: linear-gradient(transparent calc(var(--base) - 13%), #000 var(--base));
-  mask-image: linear-gradient(transparent calc(var(--base) - 13%), #000 var(--base));
-}
-.card--clothing .floor { background: radial-gradient(closest-side, rgb(0 0 0 / 0.38), transparent); }
+.card > * { position: relative; z-index: 1; }
+.card .floor { background: radial-gradient(closest-side, rgb(var(--shade) / 0.38), transparent); }
 .product:active .card { transform: scale(0.975); }
 @media (hover: hover) {
   .product:hover .card { box-shadow: 0 1.25rem 2rem -1.25rem rgb(0 0 0 / 0.45); }
 }
 
 /* ---------- Ambiente del detalle ----------
-   Indumentaria: formas grandes y planas, mucho aire y la prenda flotando sobre
-   su sombra. Las formas son de la marca: la estrella del logo, la categoría
-   gigante (como en la portada de modelos) y el arco del header. */
+   Formas grandes y planas, mucho aire y el producto flotando sobre su sombra:
+   la palabra gigante de borde a borde y la loma con el arco del header. */
 .stage {
   position: absolute;
   inset: 0;
@@ -234,66 +209,59 @@ a {
   container-type: size;
   pointer-events: none;
 }
-.stage-light { position: absolute; inset: 0; }
-.stage-word {
-  position: absolute;
-  inset: 6cqh 0 auto;
-  font-family: var(--font-condensed);
-  font-size: min(calc(190cqw / var(--letters)), 30cqh);
-  font-weight: 900;
-  line-height: 0.9;
-  scale: 1 1.2;
-  transform-origin: 50% 0;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #000;
-  opacity: 0.06;
-}
 .stage-hill {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
   height: 46cqh;
 }
-/* En dos columnas, el ambiente se desvanece antes de llegar al texto. */
+/* En dos columnas, la loma se desvanece antes de llegar al texto. */
 @media (min-width: 1024px), (orientation: landscape) and (max-height: 560px) {
   .stage {
     -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
     mask-image: linear-gradient(90deg, #000 70%, transparent);
   }
 }
-.stage--perfume .stage-light {
-  background:
-    radial-gradient(ellipse 62% 40% at 50% 52%, color-mix(in srgb, var(--tint) 42%, transparent), transparent 100%),
-    radial-gradient(ellipse 40% 60% at 50% 0%, rgb(255 255 255 / 0.13), transparent 100%);
-}
-.stage-arch {
+/* Capa de la palabra: la zona de la foto en una columna; toda la pantalla en dos. */
+.stage-word {
   position: absolute;
-  bottom: 6cqh;
-  left: 50%;
-  width: min(86cqw, 62cqh);
-  height: 88cqh;
-  translate: -50%;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-bottom: 0;
-  border-radius: 999px 999px 0 0;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent);
-  mask-image: linear-gradient(#000 55%, transparent);
+  inset: calc(var(--header-h) + env(safe-area-inset-top)) 0 auto;
+  height: min(64svh, 125vw);
+  min-height: 18rem;
+  container-type: size;
+  padding-top: 3cqh;
+  pointer-events: none;
+  animation: fade-in 0.5s ease 0.25s backwards;
+  transition: opacity 0.15s;
 }
-.stage-arch + .stage-arch { width: min(98cqw, 72cqh); height: 93cqh; opacity: 0.5; }
+.stage-word .fit-word { --stretch: 3.2; --max: 56cqh; opacity: 0.08; }
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 560px) {
+  .stage-word { bottom: 0; height: auto; }
+}
 
-/* ---------- Perfumes ---------- */
-.perfume-page {
-  background:
-    radial-gradient(ellipse 90% 30rem at 50% 8rem, rgb(255 255 255 / 0.09), transparent 100%),
-    #000;
+/* Palabra estirada a todo el ancho (`FitWord`); necesita un contenedor de consulta. */
+.fit-word {
+  display: block;
+  width: 97cqw;
+  height: min(var(--max), 97cqw * var(--ratio) * var(--stretch));
+  margin-inline: auto;
+  fill: var(--ink);
+  font-family: var(--font-condensed);
+  font-weight: 900;
 }
-.perfume-name {
-  font-family: var(--font-sans);
-  font-weight: 300;
-  letter-spacing: 0.01em;
+
+/* ---------- Perfumes ----------
+   Misma portada que Indumentaria; el titular es una sola palabra estirada y
+   los frascos van centrados, con los vecinos asomando. */
+.intro-title--fit {
+  height: 66%;
+  padding: 0;
+  container-type: size;
+  scale: none;
+  opacity: 0.22;
+  -webkit-text-stroke: 0;
 }
+.intro-title--fit .fit-word { --stretch: 3.4; --max: 100cqh; }
 
 /* ---------- Local ----------
    Siempre negro, con el arco del header como borde superior. */
@@ -334,7 +302,7 @@ a {
   transition: opacity 0.1s, visibility 0.1s;
 }
 /* Sombra separada de la prenda: da la sensación de que flota. */
-.floor--detail { inset: auto 18% 0; height: 5%; }
+.floor--detail { inset: auto 18% 0; height: 5%; animation: fade-in 0.35s ease backwards; }
 
 /* ---------- Portada de Indumentaria ---------- */
 .intro {
@@ -343,15 +311,15 @@ a {
   flex-direction: column;
   min-height: calc(100svh - var(--header-h) - env(safe-area-inset-top));
 }
-html:has(main[data-page="clothing"]) {
+html:has(main[data-page="section"]) {
   scroll-snap-type: y mandatory;
   scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top));
 }
-main[data-page="clothing"] > .intro,
-main[data-page="clothing"] > [id="catalogo"] {
+main[data-page="section"] > .intro,
+main[data-page="section"] > [id="catalogo"] {
   scroll-snap-align: start;
 }
-main[data-page="clothing"] > .intro {
+main[data-page="section"] > .intro {
   scroll-snap-stop: always;
 }
 .intro-title {
@@ -369,8 +337,8 @@ main[data-page="clothing"] > .intro {
   word-spacing: -0.02em;
   text-align: center;
   text-transform: uppercase;
-  -webkit-text-stroke: 0.028em #000;
-  color: #000;
+  -webkit-text-stroke: 0.028em var(--ink);
+  color: var(--ink);
   opacity: 0.35;
   pointer-events: none;
   user-select: none;
@@ -428,7 +396,6 @@ main[data-page="clothing"] > .intro {
   from { opacity: 0; transform: perspective(900px) translateY(2rem) rotateX(24deg) scale(0.9); }
 }
 @keyframes intro-out { to { opacity: 0.15; transform: scale(0.94); } }
-@keyframes light-up { from { opacity: 0.15; } }
 @keyframes star-in { from { opacity: 0; rotate: -45deg; scale: 0.6; } }
 @keyframes turn {
   0% { opacity: 0.2; transform: perspective(900px) rotateY(38deg) scale(0.85); }
@@ -452,14 +419,12 @@ main[data-page="clothing"] > .intro {
     animation-range: entry 0% entry 75%;
   }
   .gallery-turn { animation: turn linear both; animation-timeline: view(inline); }
-  /* Las luces de cada nicho se encienden al entrar en pantalla. */
-  .niche-light { animation: light-up linear both; animation-timeline: view(); animation-range: entry 20% cover 40%; }
   /* La portada de Indumentaria se aleja mientras entra el catálogo. */
   .intro { animation: intro-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn, .intro, .thumbs, .niche-light, .stage { animation: none; }
+  .letter, .hero-star, .hero-orbit, .door, .title-in, .header-in, .object-in, .gallery-turn, .intro, .thumbs, .stage, .stage-word, .floor--detail { animation: none; }
   .press, .card, .floor, .lift, .tilt-body, .zoomable, .models-figure { transition: none; }
   .tilt-body { transform: none; }
 }

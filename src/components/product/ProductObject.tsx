@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import { Arch } from "@/components/brand/Arch";
 import { Tilt } from "@/components/ui/Tilt";
 import type { Section } from "@/components/layout/context";
-import type { Perfume, Product } from "@/data/catalog";
+import type { Product } from "@/data/catalog";
 import { formatPrice } from "@/data/format";
 
 /** Posición del lienzo de la foto dentro del área de imagen (unidades de container query). */
@@ -23,47 +23,29 @@ type Props = {
 const SIZES = "(min-width: 1024px) 27vw, (min-width: 768px) 36vw, 54vw";
 
 /**
- * Tarjeta con el producto apoyado. Indumentaria: placa gris de lados curvos con
- * su rótulo bajo el arco del header. Perfumes: nicho iluminado con el color del
- * frasco y reflejo. Al abrirla, `data-card` se expande (ProductView).
+ * Tarjeta con el producto apoyado: placa de lados curvos, sombra de apoyo y
+ * rótulo bajo el arco del header. Es la misma en las dos secciones; los colores
+ * salen del tema. Al abrirla, `data-card` se expande (ProductView).
  */
 export function ProductObject({ product, source, variant, eager, frame, onOpen }: Props) {
-  const clothing = variant === "clothing";
   const isSneaker = product.id.startsWith("zapatilla-");
   const clipId = `card-clip-${variant}-${product.id}`;
-  const perfume = clothing ? null : (product as Perfume);
-  const style = perfume
-    ? ({ "--tint": perfume.tint } as CSSProperties)
-    : ({ "--card-clip": `url(#${clipId})` } as CSSProperties);
   const { price, brand, name } = product;
 
   return (
     <button type="button" onClick={onOpen} className="product block h-full w-full cursor-pointer [container-type:inline-size]">
-      {clothing && (
-        <svg aria-hidden className="absolute size-0">
-          <defs>
-            <clipPath id={clipId} clipPathUnits="objectBoundingBox">
-              <path d="M.5 .03C.75 .03 .9735 .025 .97 .03C.9525 .375 .9525 .625 .97 .97C.9735 .975 .75 .97 .5 .97C.25 .97 .0265 .975 .03 .97C.0475 .625 .0475 .375 .03 .03C.0265 .025 .25 .03 .5 .03Z" />
-            </clipPath>
-          </defs>
-        </svg>
-      )}
+      <svg aria-hidden className="absolute size-0">
+        <defs>
+          <clipPath id={clipId} clipPathUnits="objectBoundingBox">
+            <path d="M.5 .03C.75 .03 .9735 .025 .97 .03C.9525 .375 .9525 .625 .97 .97C.9735 .975 .75 .97 .5 .97C.25 .97 .0265 .975 .03 .97C.0475 .625 .0475 .375 .03 .03C.0265 .025 .25 .03 .5 .03Z" />
+          </clipPath>
+        </defs>
+      </svg>
       <Tilt className="h-full" max={6}>
-        <span data-card className={`card card--${variant} flex h-full flex-col`} style={style}>
-          {perfume && <span aria-hidden className="niche-light" />}
-          <span className={`relative block [container-type:size] ${clothing ? "aspect-[4/5]" : "mb-[7cqw] mt-[16cqw] aspect-[4/5]"}`}>
-            {clothing && <span aria-hidden className="floor" />}
+        <span data-card className="card flex h-full flex-col" style={{ "--card-clip": `url(#${clipId})` } as CSSProperties}>
+          <span className="relative block aspect-[4/5] [container-type:size]">
+            <span aria-hidden className="floor" />
             <span className="lift absolute inset-0 block">
-              {perfume && frame && (
-                <span aria-hidden className="absolute block aspect-square" style={frame}>
-                  <span
-                    className="reflection"
-                    style={{ "--base": `${(perfume.contentBox[3] / 1024) * 100}%` } as CSSProperties}
-                  >
-                    <Image src={product.image} alt="" fill loading={eager ? "eager" : "lazy"} sizes={SIZES} draggable={false} className="object-contain" />
-                  </span>
-                </span>
-              )}
               <span
                 data-source={source}
                 className={`absolute block aspect-square ${
@@ -88,23 +70,23 @@ export function ProductObject({ product, source, variant, eager, frame, onOpen }
             </span>
           </span>
 
-          {clothing ? (
-            <span className="flex grow flex-col px-[9cqw] pb-[10cqw] text-left">
-              <Arch className="h-2.5 text-white" />
-              <span className="mt-1.5 block text-[clamp(0.75rem,8.2cqw,0.9375rem)] font-medium leading-tight text-black/70">{name}</span>
-              {price && (
+          <span className="flex grow flex-col px-[9cqw] pb-[10cqw] text-left">
+            <Arch className="h-2.5 text-(--edge)" />
+            {price ? (
+              <>
+                <span className="mt-1.5 block text-[clamp(0.75rem,8.2cqw,0.9375rem)] font-medium leading-tight opacity-70">{name}</span>
                 <span className="mt-auto pt-1 font-display leading-none">
                   <span className="whitespace-nowrap text-[clamp(1.3rem,14cqw,1.75rem)] font-black tabular-nums">{formatPrice(price)}</span>
                 </span>
-              )}
-            </span>
-          ) : (
-            <span className="relative mt-1 flex min-h-16 grow flex-col justify-center px-3 pb-3 text-center">
-              {brand && <span className="block text-xs text-white/55">{brand}</span>}
-              <span className="perfume-name block text-[clamp(0.9375rem,10.5cqw,1.25rem)] leading-tight">{name}</span>
-              {price && <span className="block text-sm text-white/70">{formatPrice(price)}</span>}
-            </span>
-          )}
+              </>
+            ) : (
+              // Sin precio cargado, el nombre toma el lugar protagonista.
+              <>
+                {brand && <span className="mt-1.5 block text-xs opacity-70">{brand}</span>}
+                <span className="mt-1.5 block font-display text-[clamp(1.1rem,12cqw,1.6rem)] font-black uppercase leading-none">{name}</span>
+              </>
+            )}
+          </span>
         </span>
       </Tilt>
     </button>

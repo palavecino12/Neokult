@@ -58,11 +58,11 @@ src/data/                 catalog.ts (productos y fotos), commerce.ts (precios, 
 src/fonts/neokult.woff2   tipografía de marca (generada)
 scripts/                  build-brand-font.py y neokult-glyphs.json
 src/components/
-  brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, DoorFrame, Arch, paths.ts
+  brand/                  Logo (Wordmark, SplitWordmark, Emblem), Star, DoorFrame, Arch, FitWord, paths.ts
   layout/                 Shell, Header, StarVeil, sections.ts, context.ts
   screens/                Home, Clothing, Perfumery, SectionShell
-  product/                ProductObject, ProductView, Stage, Gallery, SizePicker
-  store/                  ClothingIntro, StoreInfo
+  product/                ProductGrid, ProductObject, ProductView, Stage, Gallery, SizePicker
+  store/                  SectionIntro, StoreInfo
   ui/                     Tilt (inclinación con mouse)
   motion.ts               curva de animación compartida
 public/images/            Indumentaria/…, Perfumes/…
@@ -70,7 +70,7 @@ public/images/            Indumentaria/…, Perfumes/…
 
 ## Tipografía de marca
 
-`font-brand` ("Neokult Display") tiene **solo N E O K U L T y espacio** (mayúsculas; las minúsculas usan el mismo glifo). Cualquier otra letra cae en Barlow Condensed: no usarla en textos generales. El titular de fondo de Indumentaria (`.intro-title`) usa Saira Extra Condensed en peso 900. Para editar o sumar letras: `scripts/neokult-glyphs.json` (CAP 700, UPM 1000, hueco en sentido contrario al exterior; E, O, U y T tienen overshoot fuera de 0..700) y `python3 scripts/build-brand-font.py` (requiere `fonttools` y `brotli`). Los SVG del wordmark usan `viewBox` de alto 730 con la base en `y=716` para que ese overshoot no se recorte.
+`font-brand` ("Neokult Display") tiene **solo N E O K U L T y espacio** (mayúsculas; las minúsculas usan el mismo glifo). Cualquier otra letra cae en Barlow Condensed: no usarla en textos generales. Los titulares de fondo (`.intro-title`, `FitWord`) usan Saira Extra Condensed en peso 900. Para editar o sumar letras: `scripts/neokult-glyphs.json` (CAP 700, UPM 1000, hueco en sentido contrario al exterior; E, O, U y T tienen overshoot fuera de 0..700) y `python3 scripts/build-brand-font.py` (requiere `fonttools` y `brotli`). Los SVG del wordmark usan `viewBox` de alto 730 con la base en `y=716` para que ese overshoot no se recorte.
 
 ## Convenciones de código
 
@@ -97,26 +97,27 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 ### Agregar una prenda o perfume
 
 - Prenda: copiar el PNG, subir el `count` en `series(...)` y cargar precio y talles en `commerce.ts`. Las categorías `soon(...)` no se muestran.
-- Perfume: copiar el PNG y agregar `perfume(n, tint, contentBox, scale)`; `tint` es el color dominante del frasco y `contentBox` el área no transparente `[x0, y0, x1, y1]`.
+- Perfume: copiar el PNG y agregar `perfume(n, contentBox, scale)`; `contentBox` es el área no transparente `[x0, y0, x1, y1]`.
 
 ## Identidad visual
 
-- Portada y perfumes sobre negro; **indumentaria sobre gris claro** (`.theme-light`), para diferenciarlas. El header siempre negro.
+- Portada sobre negro; el header siempre negro.
+- **Indumentaria y Perfumería comparten estructura y componentes** (`SectionIntro`, `SectionShell`, `ProductGrid`, `ProductObject`, `ProductView`). Solo cambia la paleta: indumentaria clara (`.theme-light`), perfumes invertida (`.theme-dark`). Los colores viven en esas dos clases; `SURFACE` de `ProductView` los repite para animar.
 - Nombre: texto con la tipografía propia, nunca imagen.
 - **Botones** (`.frame-btn` + `<DoorFrame />`): todos usan el marco de lados curvos del header. Lleno = principal o elegido; `outlined` = disponible. Toman `--ink`/`--paper`.
 - **Arco** (`<Arch />`): el trazo del header, reutilizado como divisor en las tarjetas y el detalle, y como borde superior del local.
-- **Indumentaria**: placa gris de lados curvos; nombre chico y precio grande bajo el arco, alineados a la izquierda. El detalle (`Stage`) es un estudio claro: estrella gigante, categoría apenas marcada, loma con el trazo del header y la prenda flotando sobre su sombra.
-- **Perfumes**: voz propia: tipografía fina (Jost), nichos en arco iluminados con el color de cada frasco (`tint` en `catalog.ts`) y reflejo.
-- **Local**: siempre negro. Los colores de tarjeta se repiten en `SURFACE` de `ProductView`.
-- La estrella señala el modelo activo y es la transición desde la portada.
+- **Tarjetas**: placa de lados curvos, sombra de apoyo, arco y precio grande (o el nombre, si no hay precio).
+- **Detalle**: palabra gigante de borde a borde (`FitWord`: categoría o "Perfumes"), loma con el trazo del header y el producto flotando sobre su sombra.
+- **Local**: siempre negro.
+- La estrella señala el elemento activo del carrusel y es la transición desde la portada.
 
 ## Navegación
 
 | Ruta | Pantalla |
 |---|---|
 | `/` | Portada; debajo, el local |
-| `/indumentaria` | Portada con modelos (`ClothingIntro`), catálogo con filtro y local al pie |
-| `/perfumeria` | Perfumes y local al pie |
+| `/indumentaria` | Portada con modelos (`SectionIntro`), catálogo con filtro y local al pie |
+| `/perfumeria` | Portada con frascos, catálogo y local al pie |
 
 - El scroll vertical es el del documento. No interceptar gestos.
 - Header (no en la portada): emblema (o Volver) y **un** botón con la sección a la que se puede ir; usa el mismo `enterSection` que las puertas del inicio.
@@ -126,6 +127,7 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 
 - `openViewer({ product, source, variant })`. La foto viaja desde `data-source` y vuelve al cerrar.
 - La tarjeta (`data-card`) se expande hasta la pantalla y cambia de color.
+- La foto en vuelo tiene que coincidir exacto en las dos puntas (`measure` en `ProductView`): sin giro 3D ahí y descontando la rotación de la tarjeta.
 - Galería con swipe nativo, miniaturas y acercamiento al tocar; precio, talles y tabla al lado o debajo.
 - Abrir agrega una entrada al historial: "Volver", el atrás del celular y Escape cierran.
 

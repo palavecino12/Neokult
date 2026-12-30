@@ -2,16 +2,34 @@
 
 import { useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DoorFrame } from "@/components/brand/DoorFrame";
 import { Star } from "@/components/brand/Star";
-import { MODELS } from "@/data/store";
+import type { Section } from "@/components/layout/context";
+
+export type Slide = {
+  id: string | number;
+  src: string;
+  alt: string;
+  /** Nombre del elemento para los controles ("modelo 1", "Perfume 01"). */
+  label: string;
+};
+
+type Props = {
+  catalogId: string;
+  title: ReactNode;
+  titleClassName?: string;
+  slides: Slide[];
+  /** Nombre de la lista para lectores de pantalla. */
+  listLabel: string;
+  variant: Section;
+};
 
 /**
- * Portada de la sección Indumentaria: titular de fondo, los modelos en carrusel
- * (scroll nativo, el centrado toma protagonismo) y el paso al catálogo.
+ * Portada de sección: titular de fondo, carrusel (scroll nativo, el centrado
+ * toma protagonismo) y el paso al catálogo.
  */
-export function ClothingIntro({ catalogId }: { catalogId: string }) {
+export function SectionIntro({ catalogId, title, titleClassName = "", slides, listLabel, variant }: Props) {
   const track = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
   const behavior = useReducedMotion() ? ("auto" as const) : ("smooth" as const);
@@ -30,35 +48,34 @@ export function ClothingIntro({ catalogId }: { catalogId: string }) {
   }, []);
 
   const onScroll = () => {
-    const distances = MODELS.map((_, i) => Math.abs(offset(i) - track.current!.scrollLeft));
+    const distances = slides.map((_, i) => Math.abs(offset(i) - track.current!.scrollLeft));
     setActive(distances.indexOf(Math.min(...distances)));
   };
 
   return (
     <section aria-labelledby="intro-title" className="intro">
-      <h1 id="intro-title" className="intro-title title-in">
-        <span className="block">Vestí tu</span>
-        <span className="block">propio culto</span>
+      <h1 id="intro-title" className={`intro-title title-in ${titleClassName}`}>
+        {title}
       </h1>
 
-      <ul ref={track} onScroll={onScroll} aria-label="Modelos" className="models-track">
-        {MODELS.map((model, i) => (
+      <ul ref={track} onScroll={onScroll} aria-label={listLabel} className="models-track">
+        {slides.map((slide, i) => (
           <li
-            key={model.src}
-            data-model={model.id}
+            key={slide.src}
+            data-model={variant === "clothing" ? slide.id : undefined}
             data-pos={i === active ? "center" : i < active ? "left" : "right"}
             className="models-slide"
           >
-            <button type="button" onClick={() => goTo(i)} aria-label={`Ver modelo ${model.id}`} className="relative block size-full cursor-pointer">
+            <button type="button" onClick={() => goTo(i)} aria-label={`Ver ${slide.label}`} className="relative block size-full cursor-pointer">
               <span className="models-figure">
                 <Image
-                  src={model.src}
-                  alt={`Modelo ${model.id} con prendas NEOKULT`}
+                  src={slide.src}
+                  alt={slide.alt}
                   fill
                   loading="eager"
                   sizes="(min-width: 1024px) 30vw, 84vw"
                   draggable={false}
-                  className="object-contain object-bottom"
+                  className={`object-contain ${variant === "clothing" ? "object-bottom" : ""}`}
                 />
               </span>
             </button>
@@ -68,12 +85,12 @@ export function ClothingIntro({ catalogId }: { catalogId: string }) {
 
       <div className="relative z-10 flex flex-col items-center gap-1 pb-[max(1rem,env(safe-area-inset-bottom))] short:flex-row short:justify-center short:gap-4 short:pb-2">
         <div className="flex">
-          {MODELS.map((model, i) => (
+          {slides.map((slide, i) => (
             <button
-              key={model.src}
+              key={slide.src}
               type="button"
               onClick={() => goTo(i)}
-              aria-label={`Modelo ${model.id}`}
+              aria-label={slide.label}
               aria-current={i === active}
               className="press flex size-11 cursor-pointer items-center justify-center"
             >

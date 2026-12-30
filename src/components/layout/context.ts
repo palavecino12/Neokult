@@ -5,6 +5,9 @@ import type { Product } from "@/data/catalog";
 
 export type Section = "clothing" | "perfume";
 
+/** Indumentaria es clara; perfumes usa la misma paleta invertida (globals.css). */
+export const THEME: Record<Section, string> = { clothing: "theme-light", perfume: "theme-dark" };
+
 export type ViewerRequest = {
   product: Product;
   /** Elemento `data-source` desde el que "sale" la imagen. */

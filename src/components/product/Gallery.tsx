@@ -65,7 +65,7 @@ export function Gallery({ product, placeholder, flying, closing, trackRef, first
         className={`flex min-h-0 flex-1 overscroll-x-contain [scrollbar-width:none] ${zoom ? "overflow-hidden" : "snap-x snap-mandatory overflow-x-auto overflow-y-hidden"}`}
       >
         {product.photos.map((photo, i) => {
-          const zoomed = zoom && i === index;
+          const zoomed = zoom && i === index && !closing;
           return (
             <div key={photo.src} className="relative h-full w-full shrink-0 snap-center snap-always overflow-clip">
               <button
@@ -103,6 +103,8 @@ export function Gallery({ product, placeholder, flying, closing, trackRef, first
                       loading={i < 2 ? "eager" : "lazy"}
                       sizes={zoomed ? "200vw" : "(min-width: 1024px) 55vw, 100vw"}
                       draggable={false}
+                      // La primera foto releva a la que venía volando: sin cuadro en blanco.
+                      decoding={i === 0 ? "sync" : "async"}
                       className={`object-contain ${photo.view === "worn" ? "object-bottom" : ""}`}
                       style={
                         i === 0 && placeholder

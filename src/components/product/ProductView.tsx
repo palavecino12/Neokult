@@ -227,21 +227,17 @@ export function ProductView({ request, onClose, onClosed }: Props) {
         <div
           aria-hidden
           className="pointer-events-none fixed z-20"
-          style={{ left: flight.left, top: flight.top, width: flight.width, height: flight.height, perspective: "1000px" }}
+          style={{ left: flight.left, top: flight.top, width: flight.width, height: flight.height }}
         >
-          {/* El giro 3D ocurre a mitad de camino: en las dos puntas la foto queda plana. */}
+          {/* La foto viaja plana: solo posición, escala y rotación de la tarjeta. */}
           <motion.img
             src={placeholder}
             alt=""
             decoding="sync"
             className="size-full object-contain"
-            initial={{ ...(closing ? REST : flight.pose), rotateY: 0 }}
-            animate={{ ...(closing ? flight.pose : REST), rotateY: [null, closing ? -14 : -22, 0] }}
-            transition={{
-              duration: closing ? 0.42 : 0.6,
-              ease: EASE,
-              rotateY: { duration: closing ? 0.42 : 0.6, times: [0, 0.4, 1], ease: "easeInOut" },
-            }}
+            initial={closing ? REST : flight.pose}
+            animate={closing ? flight.pose : REST}
+            transition={{ duration: closing ? 0.42 : 0.6, ease: EASE }}
             // Al cerrar, quien avisa que terminó es la tarjeta.
             onAnimationComplete={() => !closing && setFlight(null)}
           />

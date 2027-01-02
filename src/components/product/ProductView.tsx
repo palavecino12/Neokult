@@ -7,6 +7,7 @@ import { DoorFrame } from "@/components/brand/DoorFrame";
 import { THEME, type ViewerRequest } from "@/components/layout/context";
 import { EASE } from "@/components/motion";
 import { Tilt } from "@/components/ui/Tilt";
+import { photoSource } from "@/data/catalog";
 import { IS_EXAMPLE_DATA } from "@/data/commerce";
 import { formatPrice } from "@/data/format";
 import { MAPS_URL } from "@/data/store";
@@ -76,22 +77,36 @@ function cardClip(source: string) {
 export function ProductView({ request, onClose, onClosed }: Props) {
   const { product, variant } = request;
   const surface = SURFACE[variant];
+  const [colorId, setColorId] = useState(request.colorId);
+  const photos = product.colors?.find((c) => c.id === colorId)?.photos ?? product.photos;
+  // Al cambiar de color, el detalle vuelve a la tarjeta de ese color.
+  const origin = photoSource(variant, product.id, colorId);
   const [from] = useState(() => cardClip(request.source));
   const [to, setTo] = useState<string | null>(null);
   const reduced = useReducedMotion();
   const dialog = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLSpanElement>(null);
-  const [placeholder] = useState(
+  const [placeholder, setPlaceholder] = useState(
     () => document.querySelector<HTMLImageElement>(`[data-source="${request.source}"] img`)?.currentSrc,
   );
   /** La foto mientras viaja entre la tarjeta y el detalle. */
   const [flight, setFlight] = useState<Flight | null>(null);
   const [closing, setClosing] = useState(false);
   const [opener] = useState(() => document.activeElement as HTMLElement | null);
-  const source = () => document.querySelector<HTMLElement>(`[data-source="${request.source}"]`);
+  const source = () => document.querySelector<HTMLElement>(`[data-source="${origin}"]`);
 
-  // Bloquea el scroll del listado, oculta la foto original y devuelve el foco al cerrar.
+  // La foto de la tarjeta queda oculta mientras el detalle muestra ese color.
+  useLayoutEffect(() => {
+    const original = source();
+    if (original) original.style.visibility = "hidden";
+    return () => {
+      if (original) original.style.visibility = "";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [origin]);
+
+  // Bloquea el scroll del listado y devuelve el foco al cerrar.
   useLayoutEffect(() => {
     const original = source();
     document.documentElement.style.overflow = "hidden";
@@ -103,7 +118,6 @@ export function ProductView({ request, onClose, onClosed }: Props) {
     if (original) original.style.visibility = "hidden";
     return () => {
       document.documentElement.style.overflow = "";
-      if (original) original.style.visibility = "";
       requestAnimationFrame(() => opener?.focus({ preventScroll: true }));
     };
     // Solo al montar.
@@ -118,10 +132,13 @@ export function ProductView({ request, onClose, onClosed }: Props) {
         (dialog.current?.scrollTop ?? 0) < 8 &&
         !dialog.current?.querySelector('[data-zoom="true"]');
       setClosing(true);
-      setTo(cardClip(request.source));
+      setTo(cardClip(origin));
       if (reduced) return onClosed();
       const original = source();
+      // La foto que vuela es la del color que está elegido al cerrar.
+      const current = first.current?.querySelector("img")?.currentSrc;
       if (onFirst && first.current && placeholder && original) {
+        if (current) setPlaceholder(current);
         setFlight(measure(original, first.current));
       } else {
         // Sin vuelo, la tarjeta se descubre ya con su foto (no aparece de golpe al final).
@@ -139,7 +156,7 @@ export function ProductView({ request, onClose, onClosed }: Props) {
       window.removeEventListener("keydown", onKey);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onClose, onClosed, placeholder, reduced]);
+  }, [onClose, onClosed, origin, placeholder, reduced]);
 
   const morph = !reduced && from !== null;
 
@@ -190,6 +207,9 @@ export function ProductView({ request, onClose, onClosed }: Props) {
           <Tilt as="div" max={6} className="relative h-full">
             <Gallery
               product={product}
+              photos={photos}
+              colorId={colorId}
+              onColor={setColorId}
               placeholder={placeholder}
               flying={flight !== null}
               closing={closing}

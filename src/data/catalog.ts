@@ -12,6 +12,11 @@ const VIEWS = ["front", "back", "worn", "detail"] as const;
 export type View = (typeof VIEWS)[number];
 export type Photo = { view: View; src: string };
 
+/** Área visible dentro de un PNG de 1024×1024: [x0, y0, x1, y1]. */
+export type ContentBox = [number, number, number, number];
+/** Un color del producto, con sus propias fotos. */
+export type ColorVariant = { id: string; label: string; photos: Photo[] };
+
 export type Product = {
   id: string;
   name: string;
@@ -20,6 +25,9 @@ export type Product = {
   image: string;
   /** Todas las fotos reales, en orden. Siempre empieza por `image`. */
   photos: Photo[];
+  /** Solo si hay dos colores o más. El primero es el que se muestra al entrar. */
+  colors?: ColorVariant[];
+  contentBox?: ContentBox;
   brand?: string;
   /** En pesos argentinos. */
   price?: number;
@@ -29,8 +37,7 @@ export type Product = {
 };
 
 export type Perfume = Product & {
-  /** Área visible dentro del PNG de 1024×1024: [x0, y0, x1, y1]. */
-  contentBox: [number, number, number, number];
+  contentBox: ContentBox;
   /** Ajuste de altura relativa entre frascos. */
   scale: number;
 };
@@ -46,8 +53,15 @@ const CLOTHING = `${BASE}/Indumentaria`;
  * Fotos de cada producto cuando hay más de una (o cuando no siguen el nombre
  * `id.png`). `folder` es una subcarpeta de la categoría. El orden de la galería
  * es siempre frente, reverso, puesta y detalle.
+ *
+ * Con `colors`, cada color tiene su subcarpeta (dentro de `folder`) con los
+ * mismos nombres de archivo.
  */
-type PhotoSet = { folder?: string } & Partial<Record<View, string>>;
+type PhotoSet = {
+  folder?: string;
+  colors?: { id: string; label: string; folder: string }[];
+  contentBox?: ContentBox;
+} & Partial<Record<View, string>>;
 
 const photoSets: Record<string, PhotoSet> = {
   "remera-1": {
@@ -55,12 +69,19 @@ const photoSets: Record<string, PhotoSet> = {
     front: "remera-1-frente.png",
     back: "remera-1-detras.png",
     worn: "remera-1-modelo.png",
+    colors: [
+      { id: "oscuro", label: "Oscuro", folder: "color-oscuro" },
+      { id: "claro", label: "Claro", folder: "color-claro" },
+    ],
+    contentBox: [61, 176, 964, 886],
   },
 };
 
-function photosFor(id: string, categoryFolder: string): Photo[] {
+function photosFor(id: string, categoryFolder: string, colorFolder?: string): Photo[] {
   const set = photoSets[id] ?? {};
-  const folder = set.folder ? `${categoryFolder}/${set.folder}` : categoryFolder;
+  const folder = [categoryFolder, set.folder, colorFolder ?? set.colors?.[0].folder]
+    .filter(Boolean)
+    .join("/");
   return VIEWS.flatMap<Photo>((view) => {
     const file = set[view] ?? (view === "front" ? `${id}.png` : undefined);
     return file ? [{ view, src: `${folder}/${file}` }] : [];
@@ -87,6 +108,12 @@ function series(
         category: label,
         image: photos[0].src,
         photos,
+        colors: photoSets[productId]?.colors?.map(({ id: color, label: colorLabel, folder: sub }) => ({
+          id: color,
+          label: colorLabel,
+          photos: photosFor(productId, `${CLOTHING}/${folder}`, sub),
+        })),
+        contentBox: photoSets[productId]?.contentBox,
         ...OFFERS[productId],
         sizeGuide: SIZE_GUIDES[id],
       };
@@ -180,3 +207,8 @@ export const perfumes: Perfume[] = [
   perfume(7, [206, 37, 809, 985], 1.08),
   perfume(8, [250, 91, 782, 949]),
 ];
+
+/** Identifica la foto de una tarjeta: de ahí sale y ahí vuelve el detalle. */
+export function photoSource(section: string, productId: string, colorId?: string) {
+  return [section, productId, colorId].filter(Boolean).join(":");
+}

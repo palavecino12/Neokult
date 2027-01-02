@@ -1,11 +1,9 @@
 "use client";
 
-import { FitWord } from "@/components/brand/FitWord";
 import type { Frame } from "@/components/product/ProductObject";
 import { ProductGrid } from "@/components/product/ProductGrid";
-import { SectionIntro } from "@/components/store/SectionIntro";
 import { perfumes, type Perfume } from "@/data/catalog";
-import { CATALOG_ID, SectionShell } from "./SectionShell";
+import { SectionShell } from "./SectionShell";
 
 /**
  * Los PNG tienen márgenes distintos. Esto iguala la altura visible de todos los
@@ -25,32 +23,9 @@ function frameFor({ contentBox: [x0, y0, x1, y1], scale }: Perfume): Frame {
   };
 }
 
-const SLIDES = perfumes.slice(0, 4).map((perfume) => ({
-  id: perfume.id,
-  src: perfume.image,
-  alt: perfume.name,
-  label: perfume.name,
-}));
-
-const intro = (
-  <SectionIntro
-    catalogId={CATALOG_ID}
-    variant="perfume"
-    slides={SLIDES}
-    listLabel="Perfumes destacados"
-    titleClassName="intro-title--fit"
-    title={
-      <>
-        <span className="sr-only">Perfumes</span>
-        <FitWord word="Perfumes" />
-      </>
-    }
-  />
-);
-
 export function Perfumery() {
   return (
-    <SectionShell title="Perfumes" variant="perfume" intro={intro}>
+    <SectionShell title="Perfumes" variant="perfume">
       <ProductGrid products={perfumes} variant="perfume" frameFor={frameFor} />
     </SectionShell>
   );

@@ -10,6 +10,8 @@ export const THEME: Record<Section, string> = { clothing: "theme-light", perfume
 
 export type ViewerRequest = {
   product: Product;
+  /** Color de la tarjeta que se abrió, si el producto tiene varios. */
+  colorId?: string;
   /** Elemento `data-source` desde el que "sale" la imagen. */
   source: string;
   variant: Section;

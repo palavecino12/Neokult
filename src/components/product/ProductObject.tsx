@@ -13,6 +13,8 @@ export type Frame = { width: string; left: string; bottom: string };
 
 type Props = {
   product: Product;
+  /** Foto del color que muestra esta tarjeta. */
+  image?: string;
   source: string;
   variant: Section;
   eager?: boolean;
@@ -27,7 +29,7 @@ const SIZES = "(min-width: 1024px) 27vw, (min-width: 768px) 36vw, 54vw";
  * rótulo bajo el arco del header. Es la misma en las dos secciones; los colores
  * salen del tema. Al abrirla, `data-card` se expande (ProductView).
  */
-export function ProductObject({ product, source, variant, eager, frame, onOpen }: Props) {
+export function ProductObject({ product, image = product.image, source, variant, eager, frame, onOpen }: Props) {
   const isSneaker = product.id.startsWith("zapatilla-");
   const clipId = `card-clip-${variant}-${product.id}`;
   const { price, brand, name } = product;
@@ -58,7 +60,7 @@ export function ProductObject({ product, source, variant, eager, frame, onOpen }
                 style={frame}
               >
                 <Image
-                  src={product.image}
+                  src={image}
                   alt=""
                   fill
                   loading={eager ? "eager" : "lazy"}

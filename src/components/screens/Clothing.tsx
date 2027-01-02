@@ -22,7 +22,6 @@ const SLIDES = MODELS.map((model) => ({
 const intro = (
   <SectionIntro
     catalogId={CATALOG_ID}
-    variant="clothing"
     slides={SLIDES}
     listLabel="Modelos"
     title={

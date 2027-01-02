@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DoorFrame } from "@/components/brand/DoorFrame";
 import { Star } from "@/components/brand/Star";
-import type { Section } from "@/components/layout/context";
 
 export type Slide = {
   id: string | number;
@@ -18,18 +17,16 @@ export type Slide = {
 type Props = {
   catalogId: string;
   title: ReactNode;
-  titleClassName?: string;
   slides: Slide[];
   /** Nombre de la lista para lectores de pantalla. */
   listLabel: string;
-  variant: Section;
 };
 
 /**
  * Portada de sección: titular de fondo, carrusel (scroll nativo, el centrado
  * toma protagonismo) y el paso al catálogo.
  */
-export function SectionIntro({ catalogId, title, titleClassName = "", slides, listLabel, variant }: Props) {
+export function SectionIntro({ catalogId, title, slides, listLabel }: Props) {
   const track = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
   const behavior = useReducedMotion() ? ("auto" as const) : ("smooth" as const);
@@ -54,7 +51,7 @@ export function SectionIntro({ catalogId, title, titleClassName = "", slides, li
 
   return (
     <section aria-labelledby="intro-title" className="intro">
-      <h1 id="intro-title" className={`intro-title title-in ${titleClassName}`}>
+      <h1 id="intro-title" className="intro-title title-in">
         {title}
       </h1>
 
@@ -62,7 +59,7 @@ export function SectionIntro({ catalogId, title, titleClassName = "", slides, li
         {slides.map((slide, i) => (
           <li
             key={slide.src}
-            data-model={variant === "clothing" ? slide.id : undefined}
+            data-model={slide.id}
             data-pos={i === active ? "center" : i < active ? "left" : "right"}
             className="models-slide"
           >
@@ -75,7 +72,7 @@ export function SectionIntro({ catalogId, title, titleClassName = "", slides, li
                   loading="eager"
                   sizes="(min-width: 1024px) 30vw, 84vw"
                   draggable={false}
-                  className={`object-contain ${variant === "clothing" ? "object-bottom" : ""}`}
+                  className="object-contain object-bottom"
                 />
               </span>
             </button>

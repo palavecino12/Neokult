@@ -94,6 +94,13 @@ public/images/            Indumentaria/…, Perfumes/…
 
 El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. La foto puesta se apoya abajo. Nunca reutilizar fotos de otro producto.
 
+### Colores de un producto
+
+1. Una subcarpeta por color, con los mismos nombres de archivo (`remera 1/color-claro/…`).
+2. En `photoSets`: `colors: [{ id, label, folder }]` (el primero es el inicial) y `contentBox`, el área no transparente del frente.
+
+En el catálogo, cada color tiene su propia tarjeta. En el detalle, `ColorStack` muestra el elegido centrado y los demás asomando por el borde izquierdo; al tocar uno, pasa al centro y al cerrar vuelve a su tarjeta.
+
 ### Agregar una prenda o perfume
 
 - Prenda: copiar el PNG, subir el `count` en `series(...)` y cargar precio y talles en `commerce.ts`. Las categorías `soon(...)` no se muestran.
@@ -102,7 +109,7 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 ## Identidad visual
 
 - Portada sobre negro; el header siempre negro.
-- **Indumentaria y Perfumería comparten estructura y componentes** (`SectionIntro`, `SectionShell`, `ProductGrid`, `ProductObject`, `ProductView`). Solo cambia la paleta: indumentaria clara (`.theme-light`), perfumes invertida (`.theme-dark`). Los colores viven en esas dos clases; `SURFACE` de `ProductView` los repite para animar.
+- **Indumentaria y Perfumería comparten estructura y componentes** (`SectionShell`, `ProductGrid`, `ProductObject`, `ProductView`). Solo cambia la paleta: indumentaria clara (`.theme-light`), perfumes invertida (`.theme-dark`). Los colores viven en esas dos clases; `SURFACE` de `ProductView` los repite para animar.
 - Nombre: texto con la tipografía propia, nunca imagen.
 - **Botones** (`.frame-btn` + `<DoorFrame />`): todos usan el marco de lados curvos del header. Lleno = principal o elegido; `outlined` = disponible. Toman `--ink`/`--paper`.
 - **Arco** (`<Arch />`): el trazo del header, reutilizado como divisor en las tarjetas y el detalle, y como borde superior del local.
@@ -117,7 +124,7 @@ El orden (frente, reverso, puesta, detalle) y las miniaturas son automáticos. L
 |---|---|
 | `/` | Portada; debajo, el local |
 | `/indumentaria` | Portada con modelos (`SectionIntro`), catálogo con filtro y local al pie |
-| `/perfumeria` | Portada con frascos, catálogo y local al pie |
+| `/perfumeria` | Catálogo directo (sin portada) y local al pie |
 
 - El scroll vertical es el del documento. No interceptar gestos.
 - Header (no en la portada): emblema (o Volver) y **un** botón con la sección a la que se puede ir; usa el mismo `enterSection` que las puertas del inicio.
